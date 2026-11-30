@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{booking.list.title} + ' - ' + #{app.name}">Lịch đã đặt - CareerPath Booking Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/common :: header}"></header>
+<nav th:replace="~{fragments/common :: menu}"></nav>
+
+<main class="container page">
+    <div class="section-head">
+        <h1 th:text="#{booking.list.title}">Lịch đã đặt</h1>
+        <a class="btn btn-primary btn-sm" th:href="@{/booking/form}" th:text="#{booking.list.new}">Đặt lịch mới</a>
+    </div>
+
+    <div class="alert alert-success" th:if="${success}" th:text="#{booking.list.success}">Đặt lịch thành công.</div>
+
+    <div class="empty-state" th:if="${#lists.isEmpty(bookings)}">
+        <p th:text="#{booking.list.empty}">Bạn chưa có lịch đặt nào.</p>
+        <a class="btn btn-outline" th:href="@{/booking/form}" th:text="#{booking.list.new}">Đặt lịch mới</a>
+    </div>
+
+    <div class="table-wrap" th:unless="${#lists.isEmpty(bookings)}">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th th:text="#{booking.list.code}">Mã</th>
+                <th th:text="#{booking.form.fullName}">Họ và tên</th>
+                <th th:text="#{booking.form.package}">Gói tư vấn</th>
+                <th th:text="#{booking.form.consultant}">Chuyên viên</th>
+                <th th:text="#{booking.form.date}">Ngày</th>
+                <th th:text="#{booking.form.time}">Giờ</th>
+                <th th:text="#{booking.list.status}">Trạng thái</th>
+                <th th:text="#{booking.list.createdAt}">Ngày đặt</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="b : ${bookings}">
+                <td th:text="'#' + ${b.id}">#1</td>
+                <td th:text="${b.fullName}">Họ tên</td>
+                <td th:text="${b.packageName}">Gói tư vấn</td>
+                <td th:text="${b.consultantName}">Chuyên viên</td>
+                <td th:text="${#dates.format(b.preferredDate, 'dd/MM/yyyy')}">01/01/2026</td>
+                <td th:text="${b.preferredTime}">09:00</td>
+                <td>
+                    <th:block th:switch="${b.status}">
+                        <span th:case="'NEW'" class="badge status-new" th:text="#{booking.status.new}">Mới</span>
+                        <span th:case="'CONFIRMED'" class="badge status-confirmed" th:text="#{booking.status.confirmed}">Đã xác nhận</span>
+                        <span th:case="'DONE'" class="badge status-done" th:text="#{booking.status.done}">Hoàn tất</span>
+                        <span th:case="'CANCELLED'" class="badge status-cancelled" th:text="#{booking.status.cancelled}">Đã hủy</span>
+                        <span th:case="*" class="badge status-unknown" th:text="#{booking.status.unknown}">Không xác định</span>
+                    </th:block>
+                </td>
+                <td th:text="${#dates.format(b.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2026 09:00</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

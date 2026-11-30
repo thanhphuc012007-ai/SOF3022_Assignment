@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{consultation.list.title} + ' - ' + #{app.name}">Danh sách gói tư vấn - CareerPath Booking Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/common :: header}"></header>
+<nav th:replace="~{fragments/common :: menu}"></nav>
+
+<main class="container page">
+    <div class="page-head">
+        <h1 th:text="#{consultation.list.title}">Danh sách gói tư vấn</h1>
+        <p class="muted" th:text="#{consultation.list.subtitle}">Chọn gói tư vấn phù hợp với mục tiêu của bạn.</p>
+    </div>
+
+    <section class="filters card">
+        <div class="filter-row">
+            <span class="filter-label" th:text="#{consultation.filter.categoryLabel}">Loại tư vấn</span>
+            <a class="filter-chip"
+               th:href="@{/consultation/list}"
+               th:text="#{common.all}"
+               th:classappend="${selectedCategory == null} ? 'active' : ''">Tất cả</a>
+            <a class="filter-chip"
+               th:each="cat : ${categories}"
+               th:href="@{|/consultation/category/${cat.id}|}"
+               th:text="${cat.name}"
+               th:classappend="${selectedCategory != null and selectedCategory == cat.id} ? 'active' : ''">Loại</a>
+        </div>
+        <div class="filter-row">
+            <form class="inline-form" th:action="@{/consultation/search}" method="get">
+                <input type="text" name="keyword" th:value="${keyword}" th:placeholder="#{common.keyword}">
+                <button type="submit" class="btn btn-primary btn-sm" th:text="#{common.search}">Tìm kiếm</button>
+            </form>
+            <form class="inline-form" th:action="@{/consultation/search-price}" method="get">
+                <input type="number" name="min" min="0" step="50000" th:value="${minPrice}" th:placeholder="#{common.minPrice}">
+                <input type="number" name="max" min="0" step="50000" th:value="${maxPrice}" th:placeholder="#{common.maxPrice}">
+                <button type="submit" class="btn btn-outline btn-sm" th:text="#{common.filter}">Lọc giá</button>
+            </form>
+        </div>
+        <p class="muted filter-note" th:if="${!#strings.isEmpty(keyword)}" th:text="#{consultation.filter.keyword(${keyword})}">Từ khóa</p>
+        <p class="muted filter-note" th:if="${selectedCategoryName != null}" th:text="#{consultation.filter.category(${selectedCategoryName})}">Loại</p>
+        <a class="reset-link"
+           th:if="${!#strings.isEmpty(keyword) or selectedCategory != null or minPrice != null or maxPrice != null}"
+           th:href="@{/consultation/list}"
+           th:text="#{common.reset}">Xóa bộ lọc</a>
+    </section>
+
+    <div class="card-grid" th:unless="${#lists.isEmpty(packages)}">
+        <article class="package-card" th:each="pkg : ${packages}" th:classappend="${!pkg.active} ? 'package-inactive' : ''">
+            <img th:src="@{|/images/${pkg.image}|}" th:alt="${pkg.name}">
+            <div class="package-body">
+                <div class="package-tags">
+                    <span class="tag" th:text="${pkg.category.name}">Loại tư vấn</span>
+                    <span class="badge badge-open" th:if="${pkg.active}" th:text="#{consultation.active}">Đang mở</span>
+                    <span class="badge badge-closed" th:unless="${pkg.active}" th:text="#{consultation.inactive}">Tạm đóng</span>
+                </div>
+                <h3 th:text="${pkg.name}">Tên gói tư vấn</h3>
+                <p class="muted" th:text="${pkg.description}">Mô tả gói tư vấn</p>
+                <div class="package-meta">
+                    <span th:text="#{common.duration(${pkg.duration})}">60 phút</span>
+                    <span th:text="${pkg.consultant.fullName}">Chuyên viên</span>
+                </div>
+                <div class="package-foot">
+                    <strong class="price">
+                        <span th:text="${#numbers.formatDecimal(pkg.price, 0, 'COMMA', 0, 'POINT')}">0</span> đ
+                    </strong>
+                    <a th:href="@{|/consultation/detail/${pkg.id}|}" th:text="#{common.detail}">Chi tiết</a>
+                </div>
+            </div>
+        </article>
+    </div>
+
+    <div class="empty-state" th:if="${#lists.isEmpty(packages)}">
+        <p th:text="#{consultation.empty}">Không tìm thấy gói tư vấn phù hợp.</p>
+        <a class="btn btn-outline" th:href="@{/consultation/list}" th:text="#{common.reset}">Xóa bộ lọc</a>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

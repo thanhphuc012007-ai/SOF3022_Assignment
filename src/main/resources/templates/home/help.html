@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{help.title} + ' - ' + #{app.name}">Trợ giúp - CareerPath Booking Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/common :: header}"></header>
+<nav th:replace="~{fragments/common :: menu}"></nav>
+
+<main class="container page">
+    <h1 th:text="#{help.title}">Trợ giúp</h1>
+    <p class="lead" th:text="#{help.intro}">Dưới đây là hướng dẫn nhanh để sử dụng hệ thống.</p>
+
+    <section class="card prose">
+        <ol class="step-list">
+            <li th:text="#{help.step1}">Mở trang Gói tư vấn để xem danh sách và sử dụng bộ lọc.</li>
+            <li th:text="#{help.step2}">Nhấn Chi tiết để xem thông tin đầy đủ của một gói tư vấn.</li>
+            <li th:text="#{help.step3}">Nhấn Đặt lịch, điền form và gửi yêu cầu.</li>
+            <li th:text="#{help.step4}">Xem lại các lịch đã đặt tại trang Lịch đã đặt.</li>
+        </ol>
+
+        <h2 th:text="#{help.contact.title}">Liên hệ</h2>
+        <p th:text="#{help.contact}">Nếu cần hỗ trợ, vui lòng gửi email đến support@careerpath.edu.</p>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

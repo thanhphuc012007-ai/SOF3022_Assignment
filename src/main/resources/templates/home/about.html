@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{about.title} + ' - ' + #{app.name}">Giới thiệu - CareerPath Booking Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/common :: header}"></header>
+<nav th:replace="~{fragments/common :: menu}"></nav>
+
+<main class="container page">
+    <h1 th:text="#{about.title}">Giới thiệu</h1>
+    <p class="lead" th:text="#{about.intro}">CareerPath Booking Portal là hệ thống hỗ trợ sinh viên đặt lịch tư vấn học tập và định hướng nghề nghiệp.</p>
+
+    <section class="card prose">
+        <h2 th:text="#{about.mission.title}">Sứ mệnh</h2>
+        <p th:text="#{about.mission}">Chúng tôi kết nối sinh viên với các chuyên viên giàu kinh nghiệm để giúp mỗi bạn xây dựng lộ trình học tập và sự nghiệp rõ ràng.</p>
+
+        <h2 th:text="#{about.tech.title}">Công nghệ sử dụng</h2>
+        <ul class="check-list">
+            <li th:text="#{about.tech.spring}">Spring Boot MVC</li>
+            <li th:text="#{about.tech.thymeleaf}">Thymeleaf</li>
+            <li th:text="#{about.tech.validation}">Bean Validation</li>
+            <li th:text="#{about.tech.i18n}">Đa ngôn ngữ (I18N)</li>
+        </ul>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

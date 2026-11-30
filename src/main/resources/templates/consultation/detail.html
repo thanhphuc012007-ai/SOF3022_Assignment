@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pkg.name} + ' - ' + #{app.name}">Chi tiết gói tư vấn - CareerPath Booking Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/common :: header}"></header>
+<nav th:replace="~{fragments/common :: menu}"></nav>
+
+<main class="container page">
+    <a class="back-link" th:href="@{/consultation/list}" th:text="#{common.back}">Quay lại</a>
+
+    <article class="detail card">
+        <img class="detail-image" th:src="@{|/images/${pkg.image}|}" th:alt="${pkg.name}">
+        <div class="detail-body">
+            <span class="tag" th:text="${pkg.category.name}">Loại tư vấn</span>
+            <h1 th:text="${pkg.name}">Tên gói tư vấn</h1>
+            <p class="muted" th:text="${pkg.description}">Mô tả gói tư vấn</p>
+            <ul class="detail-meta">
+                <li>
+                    <span th:text="#{common.consultant}">Chuyên viên</span>
+                    <strong th:text="${pkg.consultant.fullName}">Tên chuyên viên</strong>
+                </li>
+                <li>
+                    <span th:text="#{common.durationLabel}">Thời lượng</span>
+                    <strong th:text="#{common.duration(${pkg.duration})}">60 phút</strong>
+                </li>
+                <li>
+                    <span th:text="#{common.status}">Trạng thái</span>
+                    <strong class="text-success" th:if="${pkg.active}" th:text="#{consultation.active}">Đang mở</strong>
+                    <strong class="text-danger" th:unless="${pkg.active}" th:text="#{consultation.inactive}">Tạm đóng</strong>
+                </li>
+                <li>
+                    <span th:text="#{common.price}">Giá</span>
+                    <strong class="price">
+                        <span th:text="${#numbers.formatDecimal(pkg.price, 0, 'COMMA', 0, 'POINT')}">0</span> đ
+                    </strong>
+                </li>
+            </ul>
+            <a class="btn btn-primary" th:href="@{/booking/form(packageId=${pkg.id})}" th:text="#{common.bookNow}">Đặt lịch</a>
+        </div>
+    </article>
+
+    <section class="section">
+        <div class="section-head">
+            <h2 th:text="#{consultation.related.title}">Gói tư vấn cùng loại</h2>
+        </div>
+        <div class="card-grid" th:unless="${#lists.isEmpty(relatedPackages)}">
+            <article class="package-card" th:each="item : ${relatedPackages}">
+                <img th:src="@{|/images/${item.image}|}" th:alt="${item.name}">
+                <div class="package-body">
+                    <span class="tag" th:text="${item.category.name}">Loại tư vấn</span>
+                    <h3 th:text="${item.name}">Tên gói tư vấn</h3>
+                    <div class="package-foot">
+                        <strong class="price">
+                            <span th:text="${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')}">0</span> đ
+                        </strong>
+                        <a th:href="@{|/consultation/detail/${item.id}|}" th:text="#{common.detail}">Chi tiết</a>
+                    </div>
+                </div>
+            </article>
+        </div>
+        <p class="muted" th:if="${#lists.isEmpty(relatedPackages)}" th:text="#{consultation.related.empty}">Chưa có gói tư vấn tương tự.</p>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

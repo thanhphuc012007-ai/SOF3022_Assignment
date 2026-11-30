@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<header th:fragment="header" class="site-header">
+    <div class="container header-inner">
+        <a class="brand" th:href="@{/home/index}">
+            <span class="brand-mark">CP</span>
+            <span class="brand-text">
+                <strong th:text="#{app.name}">CareerPath Booking Portal</strong>
+                <small th:text="#{app.slogan}">Đặt lịch tư vấn học tập và định hướng nghề nghiệp</small>
+            </span>
+        </a>
+        <div class="lang-switch">
+            <a th:href="${langViUrl}" th:text="#{lang.vi}">Tiếng Việt</a>
+            <span class="divider">|</span>
+            <a th:href="${langEnUrl}" th:text="#{lang.en}">English</a>
+        </div>
+    </div>
+</header>
+
+<nav th:fragment="menu" class="site-nav">
+    <div class="container nav-inner">
+        <a th:href="@{/home/index}" th:text="#{nav.home}"
+           th:classappend="${currentPath == '/' or currentPath == '/home' or currentPath == '/home/' or currentPath == '/home/index'} ? 'active' : ''">Trang chủ</a>
+        <a th:href="@{/consultation/list}" th:text="#{nav.consultations}"
+           th:classappend="${#strings.startsWith(currentPath, '/consultation')} ? 'active' : ''">Gói tư vấn</a>
+        <a th:href="@{/booking/form}" th:text="#{nav.booking}"
+           th:classappend="${#strings.startsWith(currentPath, '/booking/form')} ? 'active' : ''">Đặt lịch</a>
+        <a th:href="@{/booking/list}" th:text="#{nav.myBookings}"
+           th:classappend="${#strings.startsWith(currentPath, '/booking/list')} ? 'active' : ''">Lịch đã đặt</a>
+        <a th:href="@{/home/about}" th:text="#{nav.about}"
+           th:classappend="${currentPath == '/home/about'} ? 'active' : ''">Giới thiệu</a>
+        <a th:href="@{/home/help}" th:text="#{nav.help}"
+           th:classappend="${currentPath == '/home/help'} ? 'active' : ''">Trợ giúp</a>
+    </div>
+</nav>
+
+<footer th:fragment="footer" class="site-footer">
+    <div class="container footer-inner">
+        <p th:text="#{footer.text}">CareerPath Booking Portal - Assignment giai đoạn 1</p>
+        <p>
+            <a th:href="@{/home/index}" th:text="#{nav.home}">Trang chủ</a>
+            <span class="divider">·</span>
+            <a th:href="@{/system/status}" target="_blank" rel="noopener" th:text="#{footer.status}">Trạng thái hệ thống</a>
+        </p>
+    </div>
+</footer>
+
+</body>
+</html>

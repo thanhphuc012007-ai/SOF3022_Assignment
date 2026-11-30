@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{home.title} + ' - ' + #{app.name}">Trang chủ - CareerPath Booking Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/common :: header}"></header>
+<nav th:replace="~{fragments/common :: menu}"></nav>
+
+<main class="container">
+    <section class="hero">
+        <div class="hero-text">
+            <p class="eyebrow" th:text="#{home.eyebrow}">CAREERPATH</p>
+            <h1 th:text="#{home.welcome}">Đồng hành cùng bạn trên con đường học tập và sự nghiệp</h1>
+            <p class="hero-desc" th:text="#{home.description}">CareerPath Booking Portal giúp sinh viên tìm hiểu các gói tư vấn, đặt lịch với chuyên viên phù hợp và quản lý lịch hẹn thuận tiện.</p>
+            <div class="hero-actions">
+                <a class="btn btn-primary" th:href="@{/consultation/list}" th:text="#{home.cta.explore}">Xem gói tư vấn</a>
+                <a class="btn btn-outline" th:href="@{/booking/form}" th:text="#{home.cta.book}">Đặt lịch ngay</a>
+            </div>
+        </div>
+        <div class="stats">
+            <div class="stat-card">
+                <span class="stat-value" th:text="${totalPackages}">0</span>
+                <span class="stat-label" th:text="#{home.stat.packages}">Gói tư vấn</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-value" th:text="${totalBookings}">0</span>
+                <span class="stat-label" th:text="#{home.stat.bookings}">Lượt đặt lịch</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-value" th:text="${totalConsultants}">0</span>
+                <span class="stat-label" th:text="#{home.stat.consultants}">Chuyên viên</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-head">
+            <h2 th:text="#{home.featured.title}">Gói tư vấn nổi bật</h2>
+            <a th:href="@{/consultation/list}" th:text="#{home.featured.viewAll}">Xem tất cả</a>
+        </div>
+        <div class="card-grid">
+            <article class="package-card" th:each="pkg : ${featuredPackages}">
+                <img th:src="@{|/images/${pkg.image}|}" th:alt="${pkg.name}">
+                <div class="package-body">
+                    <span class="tag" th:text="${pkg.category.name}">Loại tư vấn</span>
+                    <h3 th:text="${pkg.name}">Tên gói tư vấn</h3>
+                    <p class="muted" th:text="${pkg.description}">Mô tả gói tư vấn</p>
+                    <div class="package-meta">
+                        <span th:text="#{common.duration(${pkg.duration})}">60 phút</span>
+                        <span th:text="${pkg.consultant.fullName}">Chuyên viên</span>
+                    </div>
+                    <div class="package-foot">
+                        <strong class="price">
+                            <span th:text="${#numbers.formatDecimal(pkg.price, 0, 'COMMA', 0, 'POINT')}">0</span> đ
+                        </strong>
+                        <a th:href="@{|/consultation/detail/${pkg.id}|}" th:text="#{common.detail}">Chi tiết</a>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-head">
+            <h2 th:text="#{home.consultants.title}">Chuyên viên tiêu biểu</h2>
+        </div>
+        <div class="consultant-grid">
+            <article class="consultant-card" th:each="c : ${featuredConsultants}">
+                <div class="avatar" th:text="${#strings.substring(c.fullName, 0, 1)}">A</div>
+                <h3 th:text="${c.fullName}">Tên chuyên viên</h3>
+                <p class="muted" th:text="${c.specialty}">Chuyên môn</p>
+                <a class="btn btn-outline btn-sm" th:href="@{/booking/form(consultantId=${c.id})}" th:text="#{home.consultant.book}">Đặt lịch</a>
+            </article>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>
