@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{admin.booking.title} + ' - ' + #{app.name}">Quản lý lịch đặt</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/common :: header}"></header>
+<nav th:replace="~{fragments/common :: menu}"></nav>
+
+<main class="container page admin-page">
+    <div th:replace="~{fragments/common :: flash}"></div>
+    <div class="section-head">
+        <h1 th:text="#{admin.booking.title}">Quản lý lịch đặt</h1>
+    </div>
+    <div th:replace="~{fragments/common :: adminTabs}"></div>
+
+    <form class="filters card" th:action="@{/admin/booking/index}" method="get">
+        <div class="filter-row">
+            <input class="input compact" type="text" name="keyword" th:value="${keyword}" th:placeholder="#{common.keyword}">
+            <select class="input compact" name="status">
+                <option value="" th:text="#{common.all}">Tất cả</option>
+                <option th:each="s : ${statuses}" th:value="${s}"
+                        th:selected="${status != null and status == s.name()}"
+                        th:text="${#messages.msg('booking.status.' + #strings.toLowerCase(s.name()))}">Trạng thái</option>
+            </select>
+            <select class="input compact" name="consultantId">
+                <option value="" th:text="#{common.all}">Tất cả</option>
+                <option th:each="c : ${consultants}" th:value="${c.id}"
+                        th:selected="${consultantId != null and consultantId == c.id}"
+                        th:text="${c.fullName}">Chuyên viên</option>
+            </select>
+            <input class="input compact" type="date" name="fromDate" th:value="${fromDate}">
+            <input class="input compact" type="date" name="toDate" th:value="${toDate}">
+            <button type="submit" class="btn btn-primary btn-sm" th:text="#{common.search}">Tìm</button>
+            <a class="reset-link" th:href="@{/admin/booking/index}" th:text="#{common.reset}">Xóa bộ lọc</a>
+        </div>
+    </form>
+
+    <p class="muted" th:text="#{admin.common.totalItems(${totalItems})}">Tổng số bản ghi</p>
+
+    <div class="empty-state" th:if="${#lists.isEmpty(bookings)}">
+        <p th:text="#{admin.booking.empty}">Không có lịch đặt nào phù hợp.</p>
+    </div>
+
+    <div class="table-wrap" th:unless="${#lists.isEmpty(bookings)}">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th th:text="#{booking.list.code}">Mã</th>
+                <th th:text="#{booking.detail.customer}">Khách hàng</th>
+                <th th:text="#{booking.form.phone}">Số điện thoại</th>
+                <th th:text="#{booking.list.createdAt}">Ngày đặt</th>
+                <th th:text="#{admin.booking.items}">Số buổi</th>
+                <th th:text="#{cart.total}">Tổng tiền</th>
+                <th th:text="#{booking.list.status}">Trạng thái</th>
+                <th th:text="#{admin.common.actions}">Thao tác</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="b : ${bookings}">
+                <td th:text="'#' + ${b.id}">#1</td>
+                <td>
+                    <div th:text="${b.account != null ? b.account.fullName : b.fullName}">Khách hàng</div>
+                    <small class="muted" th:text="${b.account != null ? b.account.username : b.email}">user</small>
+                </td>
+                <td th:text="${b.phone != null ? b.phone : '-'}">0900</td>
+                <td th:text="${#temporals.format(b.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2026</td>
+                <td th:text="${#lists.size(b.details)}">1</td>
+                <td><span th:text="${#numbers.formatDecimal(b.totalPrice, 0, 'COMMA', 0, 'POINT')}">0</span> đ</td>
+                <td>
+                    <span class="badge"
+                          th:classappend="${b.status.name() == 'NEW'} ? 'status-new'
+                                         : (${b.status.name() == 'CONFIRMED'} ? 'status-confirmed'
+                                         : (${b.status.name() == 'DONE'} ? 'status-done' : 'status-cancelled'))"
+                          th:text="${#messages.msg('booking.status.' + #strings.toLowerCase(b.status.name()))}">Mới</span>
+                </td>
+                <td>
+                    <div class="row-actions">
+                        <a class="btn btn-outline btn-sm" th:href="@{|/admin/booking/detail/${b.id}|}" th:text="#{common.detail}">Chi tiết</a>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <nav class="pagination" th:if="${totalPages > 1}">
+        <a th:if="${currentPage > 0}"
+           th:href="@{/admin/booking/index(page=${currentPage - 1}, keyword=${keyword}, status=${status}, consultantId=${consultantId}, fromDate=${fromDate}, toDate=${toDate})}"
+           th:text="#{pagination.prev}">Trước</a>
+        <a th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+           th:href="@{/admin/booking/index(page=${i}, keyword=${keyword}, status=${status}, consultantId=${consultantId}, fromDate=${fromDate}, toDate=${toDate})}"
+           th:text="${i + 1}"
+           th:classappend="${i == currentPage} ? 'active' : ''">1</a>
+        <a th:if="${currentPage < totalPages - 1}"
+           th:href="@{/admin/booking/index(page=${currentPage + 1}, keyword=${keyword}, status=${status}, consultantId=${consultantId}, fromDate=${fromDate}, toDate=${toDate})}"
+           th:text="#{pagination.next}">Sau</a>
+    </nav>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{booking.myPackages.title} + ' - ' + #{app.name}">Gói đã từng đặt</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/common :: header}"></header>
+<nav th:replace="~{fragments/common :: menu}"></nav>
+
+<main class="container page">
+    <div th:replace="~{fragments/common :: flash}"></div>
+    <div class="section-head">
+        <h1 th:text="#{booking.myPackages.title}">Gói đã từng đặt</h1>
+        <a class="btn btn-primary btn-sm" th:href="@{/consultation/list}" th:text="#{home.cta.explore}">Xem gói tư vấn</a>
+    </div>
+    <p class="muted" th:text="#{booking.myPackages.subtitle}">Các gói tư vấn bạn đã đặt (không tính lịch đã hủy).</p>
+
+    <div class="empty-state" th:if="${#lists.isEmpty(packages)}">
+        <p th:text="#{booking.myPackages.empty}">Bạn chưa đặt gói tư vấn nào.</p>
+    </div>
+
+    <div class="card-grid" th:unless="${#lists.isEmpty(packages)}">
+        <article class="package-card" th:each="pkg : ${packages}">
+            <img th:src="@{${pkg.image}}" th:alt="${pkg.name}">
+            <div class="package-body">
+                <span class="tag" th:text="${pkg.category.name}">Loại</span>
+                <h3 th:text="${pkg.name}">Tên gói</h3>
+                <div class="package-meta">
+                    <span th:text="#{common.duration(${pkg.duration})}">60 phút</span>
+                    <span th:text="${pkg.consultant != null ? pkg.consultant.fullName : '-'}">Chuyên viên</span>
+                </div>
+                <div class="package-foot">
+                    <strong class="price">
+                        <span th:text="${#numbers.formatDecimal(pkg.price, 0, 'COMMA', 0, 'POINT')}">0</span> đ
+                    </strong>
+                    <a th:href="@{|/consultation/detail/${pkg.id}|}" th:text="#{common.detail}">Chi tiết</a>
+                </div>
+            </div>
+        </article>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

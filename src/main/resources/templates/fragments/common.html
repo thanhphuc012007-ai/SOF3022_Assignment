@@ -11,10 +11,37 @@
                 <small th:text="#{app.slogan}">Đặt lịch tư vấn học tập và định hướng nghề nghiệp</small>
             </span>
         </a>
-        <div class="lang-switch">
-            <a th:href="${langViUrl}" th:text="#{lang.vi}">Tiếng Việt</a>
-            <span class="divider">|</span>
-            <a th:href="${langEnUrl}" th:text="#{lang.en}">English</a>
+
+        <div class="header-actions">
+            <div class="lang-switch">
+                <a th:href="${langViUrl}" th:text="#{lang.vi}">Tiếng Việt</a>
+                <span class="divider">|</span>
+                <a th:href="${langEnUrl}" th:text="#{lang.en}">English</a>
+            </div>
+
+            <a class="header-link cart-link"
+               th:if="${currentUser == null or currentUser.student}"
+               th:href="@{/cart/index}">
+                <span th:text="#{nav.cart}">Giỏ đặt lịch</span>
+                <span class="cart-badge" th:text="${cartCount}">0</span>
+            </a>
+
+            <div class="auth-actions" th:if="${currentUser == null}">
+                <a class="btn btn-sm btn-ghost" th:href="@{/auth/login}" th:text="#{nav.login}">Đăng nhập</a>
+                <a class="btn btn-sm btn-light" th:href="@{/account/sign-up}" th:text="#{nav.signup}">Đăng ký</a>
+            </div>
+
+            <div class="auth-actions" th:unless="${currentUser == null}">
+                <span class="user-chip">
+                    <span class="avatar avatar-sm" th:text="${#strings.substring(currentUser.fullName, 0, 1)}">A</span>
+                    <span class="user-meta">
+                        <strong th:text="${currentUser.fullName}">Người dùng</strong>
+                        <small class="role-badge" th:text="${#messages.msg('role.' + currentUser.role)}">STUDENT</small>
+                    </span>
+                </span>
+                <a class="header-link" th:href="@{/account/profile}" th:text="#{nav.profile}">Hồ sơ</a>
+                <a class="header-link" th:href="@{/auth/logout}" th:text="#{nav.logout}">Đăng xuất</a>
+            </div>
         </div>
     </div>
 </header>
@@ -25,10 +52,19 @@
            th:classappend="${currentPath == '/' or currentPath == '/home' or currentPath == '/home/' or currentPath == '/home/index'} ? 'active' : ''">Trang chủ</a>
         <a th:href="@{/consultation/list}" th:text="#{nav.consultations}"
            th:classappend="${#strings.startsWith(currentPath, '/consultation')} ? 'active' : ''">Gói tư vấn</a>
-        <a th:href="@{/booking/form}" th:text="#{nav.booking}"
-           th:classappend="${#strings.startsWith(currentPath, '/booking/form')} ? 'active' : ''">Đặt lịch</a>
-        <a th:href="@{/booking/list}" th:text="#{nav.myBookings}"
+        <a th:if="${currentUser == null or currentUser.student}"
+           th:href="@{/cart/index}" th:text="#{nav.cart}"
+           th:classappend="${#strings.startsWith(currentPath, '/cart')} ? 'active' : ''">Giỏ đặt lịch</a>
+        <a th:if="${currentUser != null}" th:href="@{/booking/list}" th:text="#{nav.myBookings}"
            th:classappend="${#strings.startsWith(currentPath, '/booking/list')} ? 'active' : ''">Lịch đã đặt</a>
+        <a th:if="${currentUser != null}" th:href="@{/booking/my-packages}" th:text="#{nav.myPackages}"
+           th:classappend="${#strings.startsWith(currentPath, '/booking/my-packages')} ? 'active' : ''">Gói đã từng đặt</a>
+        <a th:if="${currentUser != null and (currentUser.consultant or currentUser.admin)}"
+           th:href="@{/consultant/schedule/index}" th:text="#{nav.schedule}"
+           th:classappend="${#strings.startsWith(currentPath, '/consultant/schedule')} ? 'active' : ''">Lịch tư vấn</a>
+        <a th:if="${currentUser != null and currentUser.admin}"
+           th:href="@{/admin/report/index}" th:text="#{nav.admin}"
+           th:classappend="${#strings.startsWith(currentPath, '/admin')} ? 'active' : ''">Quản trị</a>
         <a th:href="@{/home/about}" th:text="#{nav.about}"
            th:classappend="${currentPath == '/home/about'} ? 'active' : ''">Giới thiệu</a>
         <a th:href="@{/home/help}" th:text="#{nav.help}"
@@ -36,11 +72,36 @@
     </div>
 </nav>
 
+<div th:fragment="flash" class="flash-stack">
+    <div class="alert alert-success" th:if="${successKey}" th:text="${#messages.msg(successKey)}">Thành công</div>
+    <div class="alert alert-error" th:if="${errorKey}" th:text="${#messages.msg(errorKey)}">Lỗi</div>
+    <div class="alert alert-success" th:if="${success}" th:text="#{booking.list.success}">Thành công</div>
+</div>
+
+<div th:fragment="adminTabs" class="admin-tabs">
+    <a th:href="@{/admin/report/index}" th:text="#{admin.tab.report}"
+       th:classappend="${#strings.startsWith(currentPath, '/admin/report')} ? 'active' : ''">Báo cáo</a>
+    <a th:href="@{/admin/category/index}" th:text="#{admin.tab.category}"
+       th:classappend="${#strings.startsWith(currentPath, '/admin/category')} ? 'active' : ''">Loại tư vấn</a>
+    <a th:href="@{/admin/package/index}" th:text="#{admin.tab.package}"
+       th:classappend="${#strings.startsWith(currentPath, '/admin/package')} ? 'active' : ''">Gói tư vấn</a>
+    <a th:href="@{/admin/consultant/index}" th:text="#{admin.tab.consultant}"
+       th:classappend="${#strings.startsWith(currentPath, '/admin/consultant')} ? 'active' : ''">Chuyên viên</a>
+    <a th:href="@{/admin/account/index}" th:text="#{admin.tab.account}"
+       th:classappend="${#strings.startsWith(currentPath, '/admin/account')} ? 'active' : ''">Tài khoản</a>
+    <a th:href="@{/admin/booking/index}" th:text="#{admin.tab.booking}"
+       th:classappend="${#strings.startsWith(currentPath, '/admin/booking')} ? 'active' : ''">Lịch đặt</a>
+</div>
+
 <footer th:fragment="footer" class="site-footer">
     <div class="container footer-inner">
-        <p th:text="#{footer.text}">CareerPath Booking Portal - Assignment giai đoạn 1</p>
+        <p th:text="#{footer.text}">CareerPath Booking Portal - Assignment hoàn thiện</p>
         <p>
             <a th:href="@{/home/index}" th:text="#{nav.home}">Trang chủ</a>
+            <span class="divider">·</span>
+            <a th:href="@{/consultation/list}" th:text="#{nav.consultations}">Gói tư vấn</a>
+            <span class="divider">·</span>
+            <a th:href="@{/home/help}" th:text="#{nav.help}">Trợ giúp</a>
             <span class="divider">·</span>
             <a th:href="@{/system/status}" target="_blank" rel="noopener" th:text="#{footer.status}">Trạng thái hệ thống</a>
         </p>

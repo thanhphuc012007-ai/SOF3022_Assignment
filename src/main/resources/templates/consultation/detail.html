@@ -14,7 +14,7 @@
     <a class="back-link" th:href="@{/consultation/list}" th:text="#{common.back}">Quay lại</a>
 
     <article class="detail card">
-        <img class="detail-image" th:src="@{|/images/${pkg.image}|}" th:alt="${pkg.name}">
+        <img class="detail-image" th:src="@{${pkg.image}}" th:alt="${pkg.name}">
         <div class="detail-body">
             <span class="tag" th:text="${pkg.category.name}">Loại tư vấn</span>
             <h1 th:text="${pkg.name}">Tên gói tư vấn</h1>
@@ -22,7 +22,7 @@
             <ul class="detail-meta">
                 <li>
                     <span th:text="#{common.consultant}">Chuyên viên</span>
-                    <strong th:text="${pkg.consultant.fullName}">Tên chuyên viên</strong>
+                    <strong th:text="${pkg.consultant != null ? pkg.consultant.fullName : '-'}">Tên chuyên viên</strong>
                 </li>
                 <li>
                     <span th:text="#{common.durationLabel}">Thời lượng</span>
@@ -40,7 +40,39 @@
                     </strong>
                 </li>
             </ul>
-            <a class="btn btn-primary" th:href="@{/booking/form(packageId=${pkg.id})}" th:text="#{common.bookNow}">Đặt lịch</a>
+            <div class="detail-actions">
+                <a class="btn btn-primary" th:href="@{/booking/form(packageId=${pkg.id})}" th:text="#{common.bookNow}">Đặt lịch</a>
+                <a class="btn btn-outline" th:href="@{/consultation/list}" th:text="#{common.back}">Quay lại</a>
+            </div>
+
+            <form class="cart-add-form" th:if="${pkg.active}" th:action="@{|/cart/add/${pkg.id}|}" method="get">
+                <h3 th:text="#{consultation.addToCart.title}">Thêm vào giỏ đặt lịch</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label th:text="#{booking.form.consultant}">Chuyên viên</label>
+                        <select class="input" name="consultantId">
+                            <option th:each="c : ${consultants}" th:value="${c.id}"
+                                    th:selected="${pkg.consultant != null and pkg.consultant.id == c.id}"
+                                    th:text="${c.fullName}">Chuyên viên</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label th:text="#{booking.form.date}">Ngày</label>
+                        <input class="input" type="date" name="preferredDate"
+                               th:value="${#temporals.format(defaultDate, 'yyyy-MM-dd')}">
+                    </div>
+                    <div class="form-group">
+                        <label th:text="#{booking.form.time}">Giờ</label>
+                        <select class="input" name="preferredTime">
+                            <option th:each="t : ${timeSlots}" th:value="${t}" th:text="${t}">09:00</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="justify-content:flex-end">
+                        <button type="submit" class="btn btn-outline" th:text="#{cart.add}">Thêm vào giỏ</button>
+                    </div>
+                </div>
+            </form>
+            <p class="muted" th:unless="${pkg.active}" th:text="#{consultation.inactiveNote}">Gói tư vấn này tạm đóng, chưa thể đặt lịch.</p>
         </div>
     </article>
 
@@ -50,7 +82,7 @@
         </div>
         <div class="card-grid" th:unless="${#lists.isEmpty(relatedPackages)}">
             <article class="package-card" th:each="item : ${relatedPackages}">
-                <img th:src="@{|/images/${item.image}|}" th:alt="${item.name}">
+                <img th:src="@{${item.image}}" th:alt="${item.name}">
                 <div class="package-body">
                     <span class="tag" th:text="${item.category.name}">Loại tư vấn</span>
                     <h3 th:text="${item.name}">Tên gói tư vấn</h3>

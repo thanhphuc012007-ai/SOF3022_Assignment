@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{admin.consultant.title} + ' - ' + #{app.name}">Quản lý chuyên viên</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/common :: header}"></header>
+<nav th:replace="~{fragments/common :: menu}"></nav>
+
+<main class="container page admin-page">
+    <div th:replace="~{fragments/common :: flash}"></div>
+    <div class="section-head">
+        <h1 th:text="#{admin.consultant.title}">Quản lý chuyên viên</h1>
+        <a class="btn btn-primary btn-sm" th:href="@{/admin/consultant/create}" th:text="#{admin.consultant.create}">Thêm chuyên viên</a>
+    </div>
+    <div th:replace="~{fragments/common :: adminTabs}"></div>
+
+    <form class="filters card" th:action="@{/admin/consultant/index}" method="get">
+        <div class="filter-row">
+            <input class="input compact" type="text" name="specialty" th:value="${specialty}"
+                   th:placeholder="#{admin.consultant.searchSpecialty}">
+            <button type="submit" class="btn btn-primary btn-sm" th:text="#{common.search}">Tìm</button>
+            <a class="reset-link" th:href="@{/admin/consultant/index}" th:text="#{common.reset}">Xóa bộ lọc</a>
+        </div>
+    </form>
+
+    <div class="empty-state" th:if="${#lists.isEmpty(consultants)}">
+        <p th:text="#{admin.consultant.empty}">Chưa có chuyên viên nào.</p>
+    </div>
+
+    <div class="table-wrap" th:unless="${#lists.isEmpty(consultants)}">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th th:text="#{admin.consultant.id}">Mã</th>
+                <th th:text="#{booking.form.fullName}">Họ tên</th>
+                <th th:text="#{booking.form.email}">Email</th>
+                <th th:text="#{admin.consultant.specialty}">Chuyên môn</th>
+                <th th:text="#{admin.consultant.account}">Tài khoản</th>
+                <th th:text="#{common.status}">Trạng thái</th>
+                <th th:text="#{admin.common.actions}">Thao tác</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="c : ${consultants}">
+                <td th:text="${c.id}">1</td>
+                <td th:text="${c.fullName}">Chuyên viên</td>
+                <td th:text="${c.email != null ? c.email : '-'}">email</td>
+                <td th:text="${c.specialty}">Chuyên môn</td>
+                <td th:text="${c.accountUsername != null ? c.accountUsername : '-'}">account</td>
+                <td>
+                    <span class="badge badge-open" th:if="${c.active}" th:text="#{admin.common.active}">Hoạt động</span>
+                    <span class="badge badge-closed" th:unless="${c.active}" th:text="#{admin.common.inactive}">Tạm ẩn</span>
+                </td>
+                <td>
+                    <div class="row-actions">
+                        <a class="btn btn-outline btn-sm" th:href="@{|/admin/consultant/edit/${c.id}|}" th:text="#{admin.common.edit}">Sửa</a>
+                        <a class="btn btn-outline btn-sm" th:href="@{|/admin/consultant/toggle/${c.id}|}" th:text="#{admin.consultant.toggle}">Đổi trạng thái</a>
+                        <a class="btn btn-danger btn-sm" th:href="@{|/admin/consultant/delete/${c.id}|}"
+                           onclick="return confirm('Bạn chắc chắn muốn xóa?')" th:text="#{admin.common.delete}">Xóa</a>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

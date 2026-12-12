@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{auth.denied.title} + ' - ' + #{app.name}">Từ chối truy cập</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/common :: header}"></header>
+<nav th:replace="~{fragments/common :: menu}"></nav>
+
+<main class="container page">
+    <div class="empty-state">
+        <h1 th:text="#{auth.denied.title}">Bạn không có quyền truy cập</h1>
+        <p th:text="#{auth.denied.message}">Tài khoản hiện tại không được phép sử dụng chức năng này.</p>
+        <p class="muted" th:if="${currentUser != null}"
+           th:text="#{auth.denied.current(${currentUser.username}, ${#messages.msg('role.' + currentUser.role)})}">
+            Người dùng hiện tại</p>
+        <div class="form-actions" style="justify-content:center">
+            <a class="btn btn-primary" th:href="@{/home/index}" th:text="#{nav.home}">Trang chủ</a>
+            <a class="btn btn-outline" th:href="@{/auth/logout}" th:text="#{nav.logout}">Đăng xuất</a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

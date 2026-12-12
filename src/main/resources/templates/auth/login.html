@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{auth.login.title} + ' - ' + #{app.name}">Đăng nhập - CareerPath Booking Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/common :: header}"></header>
+<nav th:replace="~{fragments/common :: menu}"></nav>
+
+<main class="container page">
+    <div th:replace="~{fragments/common :: flash}"></div>
+
+    <div class="auth-layout">
+        <section class="card form-card">
+            <h1 th:text="#{auth.login.title}">Đăng nhập</h1>
+            <p class="muted" th:text="#{auth.login.subtitle}">Đăng nhập để đặt lịch, quản lý lịch hẹn và sử dụng các chức năng cá nhân.</p>
+
+            <form th:action="@{/auth/login}" th:object="${loginForm}" method="post">
+                <div class="alert alert-error" th:if="${#fields.hasAnyErrors()}">
+                    <ul>
+                        <li th:each="err : ${#fields.allErrors()}" th:text="${err}">Lỗi</li>
+                    </ul>
+                </div>
+                <div class="form-group">
+                    <label for="username" th:text="#{auth.login.username}">Tên đăng nhập</label>
+                    <input class="input" type="text" id="username" th:field="*{username}" autocomplete="username"
+                           th:classappend="${#fields.hasErrors('username')} ? 'input-error' : ''">
+                    <span class="error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}">Lỗi</span>
+                </div>
+                <div class="form-group">
+                    <label for="password" th:text="#{auth.login.password}">Mật khẩu</label>
+                    <input class="input" type="password" id="password" th:field="*{password}" autocomplete="current-password"
+                           th:classappend="${#fields.hasErrors('password')} ? 'input-error' : ''">
+                    <span class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Lỗi</span>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" th:text="#{auth.login.submit}">Đăng nhập</button>
+                    <a class="btn btn-outline" th:href="@{/account/sign-up}" th:text="#{nav.signup}">Đăng ký</a>
+                </div>
+                <p class="muted small">
+                    <a th:href="@{/account/forgot-password}" th:text="#{auth.login.forgot}">Quên mật khẩu?</a>
+                </p>
+            </form>
+        </section>
+
+        <aside class="card prose auth-demo">
+            <h2 th:text="#{auth.demo.title}">Tài khoản demo</h2>
+            <ul class="check-list">
+                <li><strong>admin</strong> / admin123 <span class="muted" th:text="#{role.ADMIN}">Quản trị</span></li>
+                <li><strong>consultant</strong> / consultant123 <span class="muted" th:text="#{role.CONSULTANT}">Chuyên viên</span></li>
+                <li><strong>student</strong> / student123 <span class="muted" th:text="#{role.STUDENT}">Sinh viên</span></li>
+            </ul>
+            <p class="muted small" th:text="#{auth.demo.note}">Mật khẩu được lưu dưới dạng băm SHA-256 trong database.</p>
+        </aside>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${editing} ? #{admin.account.editTitle} : #{admin.account.createTitle}">Tài khoản</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/common :: header}"></header>
+<nav th:replace="~{fragments/common :: menu}"></nav>
+
+<main class="container page admin-page">
+    <a class="back-link" th:href="@{/admin/account/index}" th:text="#{common.back}">Quay lại</a>
+    <div th:replace="~{fragments/common :: flash}"></div>
+
+    <form class="card form-card" th:action="${editing} ? @{/admin/account/update} : @{/admin/account/create}"
+          th:object="${accountForm}" method="post">
+        <h1 th:text="${editing} ? #{admin.account.editTitle} : #{admin.account.createTitle}">Tài khoản</h1>
+
+        <div class="alert alert-error" th:if="${#fields.hasAnyErrors()}">
+            <ul>
+                <li th:each="err : ${#fields.allErrors()}" th:text="${err}">Lỗi</li>
+            </ul>
+        </div>
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="username" th:text="#{auth.login.username}">Tên đăng nhập</label>
+                <input class="input" type="text" id="username" th:field="*{username}" th:readonly="${editing}"
+                       th:classappend="${#fields.hasErrors('username')} ? 'input-error' : ''">
+                <span class="error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}">Lỗi</span>
+            </div>
+            <div class="form-group">
+                <label for="password" th:text="#{auth.login.password}">Mật khẩu</label>
+                <input class="input" type="password" id="password" th:field="*{password}"
+                       th:classappend="${#fields.hasErrors('password')} ? 'input-error' : ''">
+                <span class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Lỗi</span>
+                <small class="muted" th:if="${editing}" th:text="#{admin.account.passwordHint}">Để trống nếu không đổi mật khẩu.</small>
+            </div>
+            <div class="form-group">
+                <label for="fullName" th:text="#{booking.form.fullName}">Họ tên</label>
+                <input class="input" type="text" id="fullName" th:field="*{fullName}"
+                       th:classappend="${#fields.hasErrors('fullName')} ? 'input-error' : ''">
+                <span class="error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}">Lỗi</span>
+            </div>
+            <div class="form-group">
+                <label for="email" th:text="#{booking.form.email}">Email</label>
+                <input class="input" type="email" id="email" th:field="*{email}"
+                       th:classappend="${#fields.hasErrors('email')} ? 'input-error' : ''">
+                <span class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Lỗi</span>
+            </div>
+            <div class="form-group">
+                <label for="role" th:text="#{account.profile.role}">Vai trò</label>
+                <select class="input" id="role" th:field="*{role}"
+                        th:classappend="${#fields.hasErrors('role')} ? 'input-error' : ''">
+                    <option th:each="r : ${roles}" th:value="${r}" th:text="${#messages.msg('role.' + r)}">Vai trò</option>
+                </select>
+                <span class="error" th:if="${#fields.hasErrors('role')}" th:errors="*{role}">Lỗi</span>
+            </div>
+            <div class="form-group">
+                <label class="checkbox">
+                    <input type="checkbox" th:field="*{active}">
+                    <span th:text="#{admin.account.active}">Đang hoạt động</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary" th:text="#{admin.common.save}">Lưu</button>
+            <a class="btn btn-outline" th:href="@{/admin/account/index}" th:text="#{common.cancel}">Hủy</a>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

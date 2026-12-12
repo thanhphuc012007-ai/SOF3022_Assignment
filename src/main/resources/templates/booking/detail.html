@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{booking.detail.title} + ' #' + ${booking.id} + ' - ' + #{app.name}">Chi tiết lịch đặt</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/common :: header}"></header>
+<nav th:replace="~{fragments/common :: menu}"></nav>
+
+<main class="container page">
+    <a class="back-link" th:href="@{/booking/list}" th:text="#{common.back}">Quay lại</a>
+    <div th:replace="~{fragments/common :: flash}"></div>
+
+    <article class="card prose">
+        <div class="section-head">
+            <h1 th:text="#{booking.detail.title} + ' #' + ${booking.id}">Lịch đặt #1</h1>
+            <span class="badge"
+                  th:classappend="${booking.status.name() == 'NEW'} ? 'status-new'
+                                 : (${booking.status.name() == 'CONFIRMED'} ? 'status-confirmed'
+                                 : (${booking.status.name() == 'DONE'} ? 'status-done' : 'status-cancelled'))"
+                  th:text="${#messages.msg('booking.status.' + #strings.toLowerCase(booking.status.name()))}">Mới</span>
+        </div>
+
+        <ul class="detail-meta">
+            <li>
+                <span th:text="#{booking.detail.customer}">Khách hàng</span>
+                <strong th:text="${booking.account != null ? booking.account.fullName : booking.fullName}">Tên</strong>
+            </li>
+            <li>
+                <span th:text="#{booking.form.email}">Email</span>
+                <strong th:text="${booking.email}">email</strong>
+            </li>
+            <li>
+                <span th:text="#{booking.form.phone}">Số điện thoại</span>
+                <strong th:text="${booking.phone != null ? booking.phone : '-'}">0900</strong>
+            </li>
+            <li>
+                <span th:text="#{booking.list.createdAt}">Ngày đặt</span>
+                <strong th:text="${#temporals.format(booking.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2026</strong>
+            </li>
+            <li>
+                <span th:text="#{booking.form.note}">Ghi chú</span>
+                <strong th:text="${booking.note != null ? booking.note : '-'}">Ghi chú</strong>
+            </li>
+            <li th:if="${booking.attachmentName != null}">
+                <span th:text="#{booking.form.attachment}">Đính kèm</span>
+                <strong th:text="${booking.attachmentName}">cv.pdf</strong>
+            </li>
+        </ul>
+
+        <h2 th:text="#{booking.detail.items}">Các buổi tư vấn</h2>
+        <div class="table-wrap inner">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th th:text="#{booking.form.package}">Gói tư vấn</th>
+                    <th th:text="#{booking.form.consultant}">Chuyên viên</th>
+                    <th th:text="#{booking.form.date}">Ngày</th>
+                    <th th:text="#{booking.form.time}">Giờ</th>
+                    <th th:text="#{common.price}">Giá</th>
+                    <th th:text="#{booking.detail.paid}">Thanh toán</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="d : ${booking.details}">
+                    <td th:text="${d.pkg.name}">Gói</td>
+                    <td th:text="${d.consultant != null ? d.consultant.fullName : '-'}">Chuyên viên</td>
+                    <td th:text="${#temporals.format(d.preferredDate, 'dd/MM/yyyy')}">01/01/2026</td>
+                    <td th:text="${d.preferredTime}">09:00</td>
+                    <td><span th:text="${#numbers.formatDecimal(d.price, 0, 'COMMA', 0, 'POINT')}">0</span> đ</td>
+                    <td>
+                        <span class="badge badge-open" th:if="${d.paid}" th:text="#{booking.detail.paidYes}">Đã thanh toán</span>
+                        <span class="badge badge-closed" th:unless="${d.paid}" th:text="#{booking.detail.paidNo}">Chưa thanh toán</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="booking-foot">
+            <div class="booking-total">
+                <span th:text="#{booking.list.total}">Tổng tiền</span>
+                <strong class="price">
+                    <span th:text="${#numbers.formatDecimal(booking.totalPrice, 0, 'COMMA', 0, 'POINT')}">0</span> đ
+                </strong>
+            </div>
+            <form th:if="${booking.status.name() != 'CANCELLED' and booking.status.name() != 'DONE'}"
+                  th:action="@{|/booking/cancel/${booking.id}|}" method="post"
+                  onsubmit="return confirm('Bạn chắc chắn muốn hủy lịch này?')">
+                <button type="submit" class="btn btn-danger" th:text="#{booking.cancel.button}">Hủy lịch</button>
+            </form>
+        </div>
+    </article>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{account.signUp.title} + ' - ' + #{app.name}">Đăng ký tài khoản</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/common :: header}"></header>
+<nav th:replace="~{fragments/common :: menu}"></nav>
+
+<main class="container page">
+    <div class="auth-layout">
+        <section class="card form-card">
+            <h1 th:text="#{account.signUp.title}">Đăng ký tài khoản</h1>
+            <p class="muted" th:text="#{account.signUp.subtitle}">Tạo tài khoản sinh viên để đặt lịch tư vấn.</p>
+
+            <form th:action="@{/account/sign-up}" th:object="${signUpForm}" method="post">
+                <div class="alert alert-error" th:if="${#fields.hasAnyErrors()}">
+                    <ul>
+                        <li th:each="err : ${#fields.allErrors()}" th:text="${err}">Lỗi</li>
+                    </ul>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="username" th:text="#{auth.login.username}">Tên đăng nhập</label>
+                        <input class="input" type="text" id="username" th:field="*{username}"
+                               th:classappend="${#fields.hasErrors('username')} ? 'input-error' : ''">
+                        <span class="error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}">Lỗi</span>
+                    </div>
+                    <div class="form-group">
+                        <label for="fullName" th:text="#{booking.form.fullName}">Họ và tên</label>
+                        <input class="input" type="text" id="fullName" th:field="*{fullName}"
+                               th:classappend="${#fields.hasErrors('fullName')} ? 'input-error' : ''">
+                        <span class="error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}">Lỗi</span>
+                    </div>
+                    <div class="form-group full">
+                        <label for="email" th:text="#{booking.form.email}">Email</label>
+                        <input class="input" type="email" id="email" th:field="*{email}"
+                               th:classappend="${#fields.hasErrors('email')} ? 'input-error' : ''">
+                        <span class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Lỗi</span>
+                    </div>
+                    <div class="form-group">
+                        <label for="password" th:text="#{auth.login.password}">Mật khẩu</label>
+                        <input class="input" type="password" id="password" th:field="*{password}"
+                               th:classappend="${#fields.hasErrors('password')} ? 'input-error' : ''">
+                        <span class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Lỗi</span>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword" th:text="#{account.signUp.confirmPassword}">Nhập lại mật khẩu</label>
+                        <input class="input" type="password" id="confirmPassword" th:field="*{confirmPassword}"
+                               th:classappend="${#fields.hasErrors('confirmPassword')} ? 'input-error' : ''">
+                        <span class="error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}">Lỗi</span>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" th:text="#{account.signUp.submit}">Đăng ký</button>
+                    <a class="btn btn-outline" th:href="@{/auth/login}" th:text="#{nav.login}">Đăng nhập</a>
+                </div>
+            </form>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

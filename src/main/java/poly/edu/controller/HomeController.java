@@ -22,13 +22,15 @@ public class HomeController {
     private void addCommonData(Model model) {
         model.addAttribute("totalPackages", consultationService.countPackages());
         model.addAttribute("totalBookings", bookingService.count());
-        model.addAttribute("totalConsultants", consultationService.findAllConsultants().size());
+        model.addAttribute("totalConsultants", consultationService.countActiveConsultants());
     }
 
     @GetMapping({"", "/", "/index"})
     public String index(Model model) {
         addCommonData(model);
         model.addAttribute("featuredPackages", consultationService.findFeatured(3));
+        model.addAttribute("newestPackages", consultationService.findNewest(3));
+        model.addAttribute("mostBookedPackages", consultationService.findMostBooked(3));
         model.addAttribute("featuredConsultants", consultationService.findFeaturedConsultants(3));
         return "home/index";
     }

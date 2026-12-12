@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{admin.account.title} + ' - ' + #{app.name}">Quản lý tài khoản</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/common :: header}"></header>
+<nav th:replace="~{fragments/common :: menu}"></nav>
+
+<main class="container page admin-page">
+    <div th:replace="~{fragments/common :: flash}"></div>
+    <div class="section-head">
+        <h1 th:text="#{admin.account.title}">Quản lý tài khoản</h1>
+        <a class="btn btn-primary btn-sm" th:href="@{/admin/account/create}" th:text="#{admin.account.create}">Thêm tài khoản</a>
+    </div>
+    <div th:replace="~{fragments/common :: adminTabs}"></div>
+
+    <form class="filters card" th:action="@{/admin/account/index}" method="get">
+        <div class="filter-row">
+            <input class="input compact" type="text" name="keyword" th:value="${keyword}" th:placeholder="#{common.keyword}">
+            <select class="input compact" name="role">
+                <option value="" th:text="#{common.all}">Tất cả</option>
+                <option th:each="r : ${roles}" th:value="${r}" th:selected="${role != null and role == r.name()}"
+                        th:text="${#messages.msg('role.' + r)}">Vai trò</option>
+            </select>
+            <button type="submit" class="btn btn-primary btn-sm" th:text="#{common.search}">Tìm</button>
+            <a class="reset-link" th:href="@{/admin/account/index}" th:text="#{common.reset}">Xóa bộ lọc</a>
+        </div>
+    </form>
+
+    <p class="muted" th:text="#{admin.common.totalItems(${totalItems})}">Tổng số bản ghi</p>
+
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th th:text="#{auth.login.username}">Tên đăng nhập</th>
+                <th th:text="#{booking.form.fullName}">Họ tên</th>
+                <th th:text="#{booking.form.email}">Email</th>
+                <th th:text="#{account.profile.role}">Vai trò</th>
+                <th th:text="#{common.status}">Trạng thái</th>
+                <th th:text="#{admin.common.actions}">Thao tác</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="a : ${accounts}">
+                <td th:text="${a.username}">user</td>
+                <td th:text="${a.fullName}">Họ tên</td>
+                <td th:text="${a.email}">email</td>
+                <td><span class="tag" th:text="${#messages.msg('role.' + a.role)}">Sinh viên</span></td>
+                <td>
+                    <span class="badge badge-open" th:if="${a.active}" th:text="#{admin.common.active}">Hoạt động</span>
+                    <span class="badge badge-closed" th:unless="${a.active}" th:text="#{admin.common.inactive}">Đã khóa</span>
+                </td>
+                <td>
+                    <div class="row-actions">
+                        <a class="btn btn-outline btn-sm" th:href="@{|/admin/account/edit/${a.username}|}" th:text="#{admin.common.edit}">Sửa</a>
+                        <a class="btn btn-outline btn-sm" th:href="@{|/admin/account/toggle/${a.username}|}" th:text="#{admin.account.toggle}">Đổi trạng thái</a>
+                        <a class="btn btn-danger btn-sm" th:href="@{|/admin/account/delete/${a.username}|}"
+                           onclick="return confirm('Bạn chắc chắn muốn xóa?')" th:text="#{admin.common.delete}">Xóa</a>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <nav class="pagination" th:if="${totalPages > 1}">
+        <a th:if="${currentPage > 0}"
+           th:href="@{/admin/account/index(page=${currentPage - 1}, keyword=${keyword}, role=${role})}"
+           th:text="#{pagination.prev}">Trước</a>
+        <a th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+           th:href="@{/admin/account/index(page=${i}, keyword=${keyword}, role=${role})}"
+           th:text="${i + 1}"
+           th:classappend="${i == currentPage} ? 'active' : ''">1</a>
+        <a th:if="${currentPage < totalPages - 1}"
+           th:href="@{/admin/account/index(page=${currentPage + 1}, keyword=${keyword}, role=${role})}"
+           th:text="#{pagination.next}">Sau</a>
+    </nav>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

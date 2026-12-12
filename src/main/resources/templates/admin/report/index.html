@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{admin.report.title} + ' - ' + #{app.name}">Báo cáo thống kê</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/common :: header}"></header>
+<nav th:replace="~{fragments/common :: menu}"></nav>
+
+<main class="container page admin-page">
+    <div th:replace="~{fragments/common :: flash}"></div>
+    <div class="section-head">
+        <h1 th:text="#{admin.report.title}">Báo cáo thống kê</h1>
+        <a class="btn btn-outline btn-sm" th:href="@{/system/status}" target="_blank" th:text="#{footer.status}">Trạng thái hệ thống</a>
+    </div>
+    <div th:replace="~{fragments/common :: adminTabs}"></div>
+
+    <section class="stat-grid">
+        <div class="stat-tile">
+            <span class="stat-tile-label" th:text="#{admin.report.totalRevenue}">Doanh thu</span>
+            <strong class="stat-tile-value" th:text="${#numbers.formatDecimal(totalRevenue, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</strong>
+            <small class="muted" th:text="#{admin.report.totalDetails(${totalDetails})}">Số buổi tư vấn</small>
+        </div>
+        <div class="stat-tile">
+            <span class="stat-tile-label" th:text="#{admin.report.totalBookings}">Lịch đặt</span>
+            <strong class="stat-tile-value" th:text="${totalBookings}">0</strong>
+            <small class="muted" th:text="#{admin.report.bookingBreakdown(${newBookings}, ${confirmedBookings}, ${doneBookings}, ${cancelledBookings})}">Chi tiết</small>
+        </div>
+        <div class="stat-tile">
+            <span class="stat-tile-label" th:text="#{admin.report.accounts}">Tài khoản</span>
+            <strong class="stat-tile-value" th:text="${totalAccounts}">0</strong>
+            <small class="muted" th:text="#{admin.report.accountBreakdown(${students}, ${consultantAccounts}, ${activeAccounts})}">Chi tiết</small>
+        </div>
+        <div class="stat-tile">
+            <span class="stat-tile-label" th:text="#{admin.report.packages}">Gói tư vấn</span>
+            <strong class="stat-tile-value" th:text="${totalPackages}">0</strong>
+            <small class="muted" th:text="#{admin.report.packageBreakdown(${activePackages}, ${totalConsultants})}">Chi tiết</small>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-head">
+            <h2 th:text="#{admin.report.revenueByCategory}">Doanh thu theo loại tư vấn</h2>
+        </div>
+        <div class="empty-state" th:if="${#lists.isEmpty(revenueByCategory)}">
+            <p th:text="#{admin.report.empty}">Chưa có dữ liệu báo cáo.</p>
+        </div>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(revenueByCategory)}">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th th:text="#{common.category}">Loại tư vấn</th>
+                    <th th:text="#{admin.report.bookingCount}">Số lượt</th>
+                    <th th:text="#{admin.report.revenue}">Doanh thu</th>
+                    <th th:text="#{admin.report.avgPrice}">Trung bình</th>
+                    <th th:text="#{admin.report.maxPrice}">Cao nhất</th>
+                    <th th:text="#{admin.report.minPrice}">Thấp nhất</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item : ${revenueByCategory}">
+                    <td th:text="${item.categoryName}">Loại</td>
+                    <td th:text="${item.bookingCount}">0</td>
+                    <td><span th:text="${#numbers.formatDecimal(item.revenue, 0, 'COMMA', 0, 'POINT')}">0</span> đ</td>
+                    <td><span th:text="${#numbers.formatDecimal(item.avgPrice, 0, 'COMMA', 0, 'POINT')}">0</span> đ</td>
+                    <td><span th:text="${#numbers.formatDecimal(item.maxPrice, 0, 'COMMA', 0, 'POINT')}">0</span> đ</td>
+                    <td><span th:text="${#numbers.formatDecimal(item.minPrice, 0, 'COMMA', 0, 'POINT')}">0</span> đ</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <div class="two-column">
+        <section class="card prose">
+            <h2 th:text="#{admin.report.nativeStatus}">Số lượng lịch theo trạng thái (Native SQL)</h2>
+            <div class="empty-state" th:if="${#lists.isEmpty(statusCounts)}">
+                <p th:text="#{admin.report.empty}">Chưa có dữ liệu báo cáo.</p>
+            </div>
+            <div class="table-wrap inner" th:unless="${#lists.isEmpty(statusCounts)}">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th th:text="#{admin.booking.status}">Trạng thái</th>
+                        <th th:text="#{admin.report.bookingCount}">Số lượt</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="item : ${statusCounts}">
+                        <td th:text="${#messages.msg('booking.status.' + #strings.toLowerCase(item.status))}">NEW</td>
+                        <td th:text="${item.total}">0</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <div class="two-column">
+        <section class="card prose">
+            <h2 th:text="#{admin.report.topCustomers}">Khách hàng đặt nhiều nhất</h2>
+            <div class="empty-state" th:if="${#lists.isEmpty(topCustomers)}">
+                <p th:text="#{admin.report.empty}">Chưa có dữ liệu báo cáo.</p>
+            </div>
+            <div class="table-wrap inner" th:unless="${#lists.isEmpty(topCustomers)}">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th th:text="#{booking.detail.customer}">Khách hàng</th>
+                        <th th:text="#{admin.report.bookingCount}">Số lượt</th>
+                        <th th:text="#{admin.report.totalSpent}">Tổng chi</th>
+                        <th th:text="#{admin.report.lastBooking}">Lần cuối</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="item : ${topCustomers}">
+                        <td>
+                            <div th:text="${item.fullName}">Tên</div>
+                            <small class="muted" th:text="${item.username}">user</small>
+                        </td>
+                        <td th:text="${item.bookingCount}">0</td>
+                        <td><span th:text="${#numbers.formatDecimal(item.totalSpent, 0, 'COMMA', 0, 'POINT')}">0</span> đ</td>
+                        <td th:text="${item.lastBooking != null ? #temporals.format(item.lastBooking, 'dd/MM/yyyy') : '-'}">01/01/2026</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="card prose">
+            <h2 th:text="#{admin.report.topConsultants}">Chuyên viên được đặt nhiều nhất</h2>
+            <div class="empty-state" th:if="${#lists.isEmpty(topConsultants)}">
+                <p th:text="#{admin.report.empty}">Chưa có dữ liệu báo cáo.</p>
+            </div>
+            <div class="table-wrap inner" th:unless="${#lists.isEmpty(topConsultants)}">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th th:text="#{common.consultant}">Chuyên viên</th>
+                        <th th:text="#{admin.report.bookingCount}">Số lượt</th>
+                        <th th:text="#{admin.report.revenue}">Doanh thu</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="item : ${topConsultants}">
+                        <td>
+                            <div th:text="${item.fullName}">Tên</div>
+                            <small class="muted" th:text="${item.specialty}">Chuyên môn</small>
+                        </td>
+                        <td th:text="${item.bookingCount}">0</td>
+                        <td><span th:text="${#numbers.formatDecimal(item.revenue, 0, 'COMMA', 0, 'POINT')}">0</span> đ</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

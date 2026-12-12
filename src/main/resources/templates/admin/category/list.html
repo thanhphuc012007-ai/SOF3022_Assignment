@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{admin.category.title} + ' - ' + #{app.name}">Quản lý loại tư vấn</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/common :: header}"></header>
+<nav th:replace="~{fragments/common :: menu}"></nav>
+
+<main class="container page admin-page">
+    <div th:replace="~{fragments/common :: flash}"></div>
+    <div class="section-head">
+        <h1 th:text="#{admin.category.title}">Quản lý loại tư vấn</h1>
+        <a class="btn btn-primary btn-sm" th:href="@{/admin/category/create}" th:text="#{admin.category.create}">Thêm loại tư vấn</a>
+    </div>
+    <div th:replace="~{fragments/common :: adminTabs}"></div>
+
+    <div class="empty-state" th:if="${#lists.isEmpty(categories)}">
+        <p th:text="#{admin.category.empty}">Chưa có loại tư vấn nào.</p>
+    </div>
+
+    <div class="table-wrap" th:unless="${#lists.isEmpty(categories)}">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th th:text="#{admin.category.id}">Mã</th>
+                <th th:text="#{admin.category.name}">Tên loại tư vấn</th>
+                <th th:text="#{admin.category.packageCount}">Số gói</th>
+                <th th:text="#{admin.common.actions}">Thao tác</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="cat : ${categories}">
+                <td th:text="${cat.id}">CAT01</td>
+                <td th:text="${cat.name}">Định hướng nghề nghiệp</td>
+                <td th:text="${counts[cat.id]}">0</td>
+                <td>
+                    <div class="row-actions">
+                        <a class="btn btn-outline btn-sm" th:href="@{|/admin/category/edit/${cat.id}|}" th:text="#{admin.common.edit}">Sửa</a>
+                        <a class="btn btn-danger btn-sm" th:href="@{|/admin/category/delete/${cat.id}|}"
+                           onclick="return confirm('Bạn chắc chắn muốn xóa?')" th:text="#{admin.common.delete}">Xóa</a>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

@@ -11,6 +11,8 @@
 <nav th:replace="~{fragments/common :: menu}"></nav>
 
 <main class="container">
+    <div th:replace="~{fragments/common :: flash}"></div>
+
     <section class="hero">
         <div class="hero-text">
             <p class="eyebrow" th:text="#{home.eyebrow}">CAREERPATH</p>
@@ -18,7 +20,7 @@
             <p class="hero-desc" th:text="#{home.description}">CareerPath Booking Portal giúp sinh viên tìm hiểu các gói tư vấn, đặt lịch với chuyên viên phù hợp và quản lý lịch hẹn thuận tiện.</p>
             <div class="hero-actions">
                 <a class="btn btn-primary" th:href="@{/consultation/list}" th:text="#{home.cta.explore}">Xem gói tư vấn</a>
-                <a class="btn btn-outline" th:href="@{/booking/form}" th:text="#{home.cta.book}">Đặt lịch ngay</a>
+                <a class="btn btn-outline" th:href="@{/cart/index}" th:text="#{home.cta.cart}">Giỏ đặt lịch</a>
             </div>
         </div>
         <div class="stats">
@@ -44,14 +46,66 @@
         </div>
         <div class="card-grid">
             <article class="package-card" th:each="pkg : ${featuredPackages}">
-                <img th:src="@{|/images/${pkg.image}|}" th:alt="${pkg.name}">
+                <img th:src="@{${pkg.image}}" th:alt="${pkg.name}">
                 <div class="package-body">
                     <span class="tag" th:text="${pkg.category.name}">Loại tư vấn</span>
                     <h3 th:text="${pkg.name}">Tên gói tư vấn</h3>
                     <p class="muted" th:text="${pkg.description}">Mô tả gói tư vấn</p>
                     <div class="package-meta">
                         <span th:text="#{common.duration(${pkg.duration})}">60 phút</span>
-                        <span th:text="${pkg.consultant.fullName}">Chuyên viên</span>
+                        <span th:text="${pkg.consultant != null ? pkg.consultant.fullName : '-'}">Chuyên viên</span>
+                    </div>
+                    <div class="package-foot">
+                        <strong class="price">
+                            <span th:text="${#numbers.formatDecimal(pkg.price, 0, 'COMMA', 0, 'POINT')}">0</span> đ
+                        </strong>
+                        <a th:href="@{|/consultation/detail/${pkg.id}|}" th:text="#{common.detail}">Chi tiết</a>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-head">
+            <h2 th:text="#{home.newest.title}">Gói tư vấn mới</h2>
+            <a th:href="@{/consultation/list(sort='newest')}" th:text="#{home.featured.viewAll}">Xem tất cả</a>
+        </div>
+        <div class="card-grid">
+            <article class="package-card" th:each="pkg : ${newestPackages}">
+                <img th:src="@{${pkg.image}}" th:alt="${pkg.name}">
+                <div class="package-body">
+                    <span class="tag" th:text="${pkg.category.name}">Loại tư vấn</span>
+                    <h3 th:text="${pkg.name}">Tên gói tư vấn</h3>
+                    <div class="package-meta">
+                        <span th:text="#{common.duration(${pkg.duration})}">60 phút</span>
+                        <span th:text="${pkg.consultant != null ? pkg.consultant.fullName : '-'}">Chuyên viên</span>
+                    </div>
+                    <div class="package-foot">
+                        <strong class="price">
+                            <span th:text="${#numbers.formatDecimal(pkg.price, 0, 'COMMA', 0, 'POINT')}">0</span> đ
+                        </strong>
+                        <a th:href="@{|/consultation/detail/${pkg.id}|}" th:text="#{common.detail}">Chi tiết</a>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section class="section" th:if="${not #lists.isEmpty(mostBookedPackages)}">
+        <div class="section-head">
+            <h2 th:text="#{home.popular.title}">Gói tư vấn được đặt nhiều</h2>
+            <a th:href="@{/consultation/list(sort='popular')}" th:text="#{home.featured.viewAll}">Xem tất cả</a>
+        </div>
+        <div class="card-grid">
+            <article class="package-card" th:each="pkg : ${mostBookedPackages}">
+                <img th:src="@{${pkg.image}}" th:alt="${pkg.name}">
+                <div class="package-body">
+                    <span class="tag" th:text="${pkg.category.name}">Loại tư vấn</span>
+                    <h3 th:text="${pkg.name}">Tên gói tư vấn</h3>
+                    <div class="package-meta">
+                        <span th:text="#{common.duration(${pkg.duration})}">60 phút</span>
+                        <span th:text="${pkg.consultant != null ? pkg.consultant.fullName : '-'}">Chuyên viên</span>
                     </div>
                     <div class="package-foot">
                         <strong class="price">

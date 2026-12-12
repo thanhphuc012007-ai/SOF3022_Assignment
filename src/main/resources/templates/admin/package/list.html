@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{admin.package.title} + ' - ' + #{app.name}">Quản lý gói tư vấn</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/common :: header}"></header>
+<nav th:replace="~{fragments/common :: menu}"></nav>
+
+<main class="container page admin-page">
+    <div th:replace="~{fragments/common :: flash}"></div>
+    <div class="section-head">
+        <h1 th:text="#{admin.package.title}">Quản lý gói tư vấn</h1>
+        <a class="btn btn-primary btn-sm" th:href="@{/admin/package/create}" th:text="#{admin.package.create}">Thêm gói tư vấn</a>
+    </div>
+    <div th:replace="~{fragments/common :: adminTabs}"></div>
+
+    <form class="filters card" th:action="@{/admin/package/index}" method="get">
+        <div class="filter-row">
+            <input class="input compact" type="text" name="keyword" th:value="${keyword}" th:placeholder="#{common.keyword}">
+            <select class="input compact" name="categoryId">
+                <option value="" th:text="#{common.all}">Tất cả</option>
+                <option th:each="cat : ${categories}" th:value="${cat.id}"
+                        th:selected="${selectedCategory != null and selectedCategory == cat.id}"
+                        th:text="${cat.name}">Loại</option>
+            </select>
+            <select class="input compact" name="active">
+                <option value="" th:text="#{common.all}">Tất cả</option>
+                <option value="true" th:selected="${active == 'true'}" th:text="#{consultation.active}">Đang mở</option>
+                <option value="false" th:selected="${active == 'false'}" th:text="#{consultation.inactive}">Tạm đóng</option>
+            </select>
+            <select class="input compact" name="sort">
+                <option value="newest" th:selected="${sort == 'newest'}" th:text="#{admin.sort.newest}">Mới nhất</option>
+                <option value="name" th:selected="${sort == 'name'}" th:text="#{admin.sort.name}">Tên A-Z</option>
+                <option value="priceAsc" th:selected="${sort == 'priceAsc'}" th:text="#{admin.sort.priceAsc}">Giá tăng</option>
+                <option value="priceDesc" th:selected="${sort == 'priceDesc'}" th:text="#{admin.sort.priceDesc}">Giá giảm</option>
+                <option value="popular" th:selected="${sort == 'popular'}" th:text="#{admin.sort.popular}">Đặt nhiều</option>
+            </select>
+            <button type="submit" class="btn btn-primary btn-sm" th:text="#{common.search}">Tìm</button>
+            <a class="reset-link" th:href="@{/admin/package/index}" th:text="#{common.reset}">Xóa bộ lọc</a>
+        </div>
+    </form>
+
+    <p class="muted" th:text="#{admin.common.totalItems(${totalItems})}">Tổng số bản ghi</p>
+
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th th:text="#{admin.package.image}">Ảnh</th>
+                <th th:text="#{admin.package.name}">Tên gói</th>
+                <th th:text="#{common.category}">Loại</th>
+                <th th:text="#{common.consultant}">Chuyên viên</th>
+                <th th:text="#{common.price}">Giá</th>
+                <th th:text="#{common.durationLabel}">Thời lượng</th>
+                <th th:text="#{common.status}">Trạng thái</th>
+                <th th:text="#{admin.common.actions}">Thao tác</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="pkg : ${packages}">
+                <td><img class="table-thumb" th:src="@{${pkg.image}}" th:alt="${pkg.name}"></td>
+                <td th:text="${pkg.name}">Tên gói</td>
+                <td th:text="${pkg.category.name}">Loại</td>
+                <td th:text="${pkg.consultant != null ? pkg.consultant.fullName : '-'}">Chuyên viên</td>
+                <td><span th:text="${#numbers.formatDecimal(pkg.price, 0, 'COMMA', 0, 'POINT')}">0</span> đ</td>
+                <td th:text="#{common.duration(${pkg.duration})}">60 phút</td>
+                <td>
+                    <span class="badge badge-open" th:if="${pkg.active}" th:text="#{consultation.active}">Đang mở</span>
+                    <span class="badge badge-closed" th:unless="${pkg.active}" th:text="#{consultation.inactive}">Tạm đóng</span>
+                </td>
+                <td>
+                    <div class="row-actions">
+                        <a class="btn btn-outline btn-sm" th:href="@{|/consultation/detail/${pkg.id}|}" target="_blank"
+                           th:text="#{common.detail}">Xem</a>
+                        <a class="btn btn-outline btn-sm" th:href="@{|/admin/package/edit/${pkg.id}|}" th:text="#{admin.common.edit}">Sửa</a>
+                        <a class="btn btn-danger btn-sm" th:href="@{|/admin/package/delete/${pkg.id}|}"
+                           onclick="return confirm('Bạn chắc chắn muốn xóa?')" th:text="#{admin.common.delete}">Xóa</a>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <nav class="pagination" th:if="${totalPages > 1}">
+        <a th:if="${currentPage > 0}"
+           th:href="@{/admin/package/index(page=${currentPage - 1}, keyword=${keyword}, categoryId=${selectedCategory}, active=${active}, sort=${sort})}"
+           th:text="#{pagination.prev}">Trước</a>
+        <a th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+           th:href="@{/admin/package/index(page=${i}, keyword=${keyword}, categoryId=${selectedCategory}, active=${active}, sort=${sort})}"
+           th:text="${i + 1}"
+           th:classappend="${i == currentPage} ? 'active' : ''">1</a>
+        <a th:if="${currentPage < totalPages - 1}"
+           th:href="@{/admin/package/index(page=${currentPage + 1}, keyword=${keyword}, categoryId=${selectedCategory}, active=${active}, sort=${sort})}"
+           th:text="#{pagination.next}">Sau</a>
+    </nav>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

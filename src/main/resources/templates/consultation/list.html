@@ -50,7 +50,7 @@
 
     <div class="card-grid" th:unless="${#lists.isEmpty(packages)}">
         <article class="package-card" th:each="pkg : ${packages}" th:classappend="${!pkg.active} ? 'package-inactive' : ''">
-            <img th:src="@{|/images/${pkg.image}|}" th:alt="${pkg.name}">
+            <img th:src="@{${pkg.image}}" th:alt="${pkg.name}">
             <div class="package-body">
                 <div class="package-tags">
                     <span class="tag" th:text="${pkg.category.name}">Loại tư vấn</span>
@@ -61,7 +61,7 @@
                 <p class="muted" th:text="${pkg.description}">Mô tả gói tư vấn</p>
                 <div class="package-meta">
                     <span th:text="#{common.duration(${pkg.duration})}">60 phút</span>
-                    <span th:text="${pkg.consultant.fullName}">Chuyên viên</span>
+                    <span th:text="${pkg.consultant != null ? pkg.consultant.fullName : '-'}">Chuyên viên</span>
                 </div>
                 <div class="package-foot">
                     <strong class="price">

@@ -1,53 +1,222 @@
 package poly.edu.service;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
-import poly.edu.model.Booking;
+import org.springframework.transaction.annotation.Transactional;
+import poly.edu.entity.Account;
+import poly.edu.entity.Booking;
+import poly.edu.entity.BookingDetail;
+import poly.edu.entity.BookingStatus;
+import poly.edu.entity.Consultant;
+import poly.edu.entity.ConsultationPackage;
+import poly.edu.model.BookingForm;
+import poly.edu.model.CartItem;
+import poly.edu.model.SessionUser;
+import poly.edu.model.StatusCountView;
+import poly.edu.repository.BookingDetailRepository;
+import poly.edu.repository.BookingRepository;
+import poly.edu.repository.ConsultantRepository;
+import poly.edu.repository.ConsultationPackageRepository;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Date;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
+@Transactional(readOnly = true)
 public class BookingService {
 
-    private final List<Booking> bookings = new ArrayList<>();
-    private long nextId = 1;
+    private final BookingRepository bookingRepository;
+    private final BookingDetailRepository bookingDetailRepository;
+    private final ConsultationPackageRepository packageRepository;
+    private final ConsultantRepository consultantRepository;
+    private final FileStorageService fileStorageService;
 
-    public BookingService() {
-        bookings.add(new Booking(nextId++, "Nguyễn Minh Anh", "minhanh@student.edu.vn", "0912345678",
-                "Định hướng nghề nghiệp 1-1", "Nguyễn Văn An",
-                dateFromNow(3), "09:00", "Muốn được tư vấn về ngành công nghệ thông tin.", null,
-                "CONFIRMED", dateFromNow(-2)));
-        bookings.add(new Booking(nextId++, "Trần Quốc Bảo", "quocbao@student.edu.vn", "0987654321",
-                "Luyện phỏng vấn thử", "Trần Thị Bình",
-                dateFromNow(5), "14:30", "Cần chuẩn bị gấp cho kỳ thực tập.", "cv.pdf",
-                "NEW", dateFromNow(-1)));
-        bookings.add(new Booking(nextId++, "Lê Thu Hà", "thuha@student.edu.vn", "0905123456",
-                "Kỹ năng thuyết trình", "Phạm Thu Dung",
-                dateFromNow(-5), "10:00", null, null,
-                "DONE", dateFromNow(-7)));
+    public BookingService(BookingRepository bookingRepository,
+                          BookingDetailRepository bookingDetailRepository,
+                          ConsultationPackageRepository packageRepository,
+                          ConsultantRepository consultantRepository,
+                          FileStorageService fileStorageService) {
+        this.bookingRepository = bookingRepository;
+        this.bookingDetailRepository = bookingDetailRepository;
+        this.packageRepository = packageRepository;
+        this.consultantRepository = consultantRepository;
+        this.fileStorageService = fileStorageService;
     }
 
-    public void save(Booking booking) {
-        booking.setId(nextId++);
-        booking.setStatus("NEW");
-        booking.setCreatedAt(new Date());
-        bookings.add(booking);
+    @Transactional
+    public Booking createBooking(Account account, BookingForm form) {
+        ConsultationPackage pkg = packageRepository.findById(form.getConsultationPackageId())
+                .orElseThrow(() -> new IllegalArgumentException("validation.package.invalid"));
+        Consultant consultant = consultantRepository.findById(form.getConsultantId())
+                .orElseThrow(() -> new IllegalArgumentException("validation.consultant.invalid"));
+        if (form.getPreferredDate() == null || form.getPreferredDate().isBefore(LocalDate.now())) {
+            throw new IllegalArgumentException("validation.date.past");
+        }
+
+        Booking booking = baseBooking(account, form.getNote());
+        booking.setFullName(form.getFullName());
+        booking.setEmail(form.getEmail());
+        booking.setPhone(form.getPhone());
+        if (form.getAttachment() != null && !form.getAttachment().isEmpty()) {
+            booking.setAttachmentName(fileStorageService.storeAttachment(form.getAttachment()));
+        }
+
+        BookingDetail detail = new BookingDetail(pkg, consultant, pkg.getPrice(),
+                form.getPreferredDate(), form.getPreferredTime(), false);
+        booking.addDetail(detail);
+        return bookingRepository.save(booking);
     }
 
-    public List<Booking> findAll() {
-        List<Booking> result = new ArrayList<>(bookings);
-        Collections.reverse(result);
-        return result;
+    @Transactional
+    public Booking createFromCart(Account account, List<CartItem> items, String note) {
+        if (items == null || items.isEmpty()) {
+            throw new IllegalArgumentException("cart.empty");
+        }
+        Booking booking = baseBooking(account, note);
+        booking.setFullName(account.getFullName());
+        booking.setEmail(account.getEmail());
+
+        for (CartItem item : items) {
+            ConsultationPackage pkg = packageRepository.findById(item.getPackageId()).orElse(null);
+            if (pkg == null) {
+                continue;
+            }
+            Consultant consultant = item.getConsultantId() == null
+                    ? pkg.getConsultant()
+                    : consultantRepository.findById(item.getConsultantId()).orElse(pkg.getConsultant());
+            LocalDate preferredDate = item.getPreferredDate() == null
+                    ? LocalDate.now().plusDays(1) : item.getPreferredDate();
+            if (preferredDate.isBefore(LocalDate.now())) {
+                throw new IllegalArgumentException("validation.date.past");
+            }
+            BookingDetail detail = new BookingDetail(pkg, consultant, pkg.getPrice(),
+                    preferredDate, item.getPreferredTime(), false);
+            booking.addDetail(detail);
+        }
+        if (booking.getDetails().isEmpty()) {
+            throw new IllegalArgumentException("cart.empty");
+        }
+        return bookingRepository.save(booking);
     }
 
-    public int count() {
-        return bookings.size();
+    private Booking baseBooking(Account account, String note) {
+        Booking booking = new Booking();
+        booking.setAccount(account);
+        booking.setBookingDate(LocalDate.now());
+        booking.setStatus(BookingStatus.NEW);
+        booking.setNote(note);
+        booking.setCreatedAt(LocalDateTime.now());
+        return booking;
     }
 
-    private static Date dateFromNow(int days) {
-        long millis = days * 24L * 60L * 60L * 1000L;
-        return new Date(System.currentTimeMillis() + millis);
+    public List<Booking> findForUser(SessionUser user) {
+        if (user == null) {
+            return List.of();
+        }
+        return switch (user.getRole()) {
+            case ADMIN -> bookingRepository.findAllByOrderByCreatedAtDesc();
+            case CONSULTANT -> bookingRepository.findByConsultantUsername(user.getUsername());
+            default -> bookingRepository.findByAccountUsernameOrderByCreatedAtDesc(user.getUsername());
+        };
+    }
+
+    public Booking findById(Long id) {
+        return id == null ? null : bookingRepository.findById(id).orElse(null);
+    }
+
+    public boolean canView(Booking booking, SessionUser user) {
+        if (booking == null || user == null) {
+            return false;
+        }
+        if (user.isAdmin()) {
+            return true;
+        }
+        if (booking.getAccount() != null
+                && user.getUsername().equalsIgnoreCase(booking.getAccount().getUsername())) {
+            return true;
+        }
+        if (user.isConsultant()) {
+            return booking.getDetails().stream()
+                    .map(BookingDetail::getConsultant)
+                    .anyMatch(consultant -> consultant != null
+                            && user.getUsername().equalsIgnoreCase(consultant.getAccountUsername()));
+        }
+        return false;
+    }
+
+    @Transactional
+    public void cancel(Long id, SessionUser user) {
+        Booking booking = findById(id);
+        if (booking == null) {
+            throw new IllegalArgumentException("booking.notFound");
+        }
+        if (!canView(booking, user)) {
+            throw new IllegalArgumentException("booking.forbidden");
+        }
+        if (!user.isAdmin() && (booking.getAccount() == null
+                || !user.getUsername().equalsIgnoreCase(booking.getAccount().getUsername()))) {
+            throw new IllegalArgumentException("booking.forbidden");
+        }
+        if (booking.getStatus() == BookingStatus.DONE) {
+            throw new IllegalArgumentException("booking.cancel.done");
+        }
+        booking.setStatus(BookingStatus.CANCELLED);
+    }
+
+    @Transactional
+    public void updateStatus(Long id, BookingStatus status) {
+        Booking booking = findById(id);
+        if (booking == null) {
+            throw new IllegalArgumentException("booking.notFound");
+        }
+        booking.setStatus(status);
+    }
+
+    public List<BookingDetail> findScheduleForConsultant(String username) {
+        return bookingDetailRepository.findScheduleForConsultant(username);
+    }
+
+    public List<BookingDetail> findDetails(Long bookingId) {
+        return bookingDetailRepository.findByBookingIdOrderByPreferredDateAscPreferredTimeAsc(bookingId);
+    }
+
+    public Page<Booking> searchForAdmin(BookingStatus status, LocalDate fromDate, LocalDate toDate,
+                                        String keyword, Integer consultantId, int page, int size) {
+        Pageable pageable = PageRequest.of(Math.max(page, 0), size,
+                Sort.by("createdAt").descending());
+        String normalized = keyword == null || keyword.isBlank() ? null : keyword.trim();
+        return bookingRepository.search(status, fromDate, toDate, normalized, consultantId, pageable);
+    }
+
+    public long count() {
+        return bookingRepository.count();
+    }
+
+    public long countByStatus(BookingStatus status) {
+        return bookingRepository.countByStatus(status);
+    }
+
+    public double totalRevenue() {
+        Double value = bookingRepository.totalRevenue(BookingStatus.CANCELLED);
+        return value == null ? 0 : value;
+    }
+
+    public List<ConsultationPackage> findMyPackages(String username) {
+        return bookingDetailRepository.findMyPackages(username, BookingStatus.CANCELLED);
+    }
+
+    public long countDetails() {
+        return bookingDetailRepository.countActiveDetails(BookingStatus.CANCELLED);
+    }
+
+    /**
+     * Truy vấn Native SQL: số lượng booking theo trạng thái.
+     */
+    public List<StatusCountView> countByStatusNative() {
+        return bookingRepository.countByStatusNative();
     }
 }

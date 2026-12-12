@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${editing} ? #{admin.consultant.editTitle} : #{admin.consultant.createTitle}">Chuyên viên</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/common :: header}"></header>
+<nav th:replace="~{fragments/common :: menu}"></nav>
+
+<main class="container page admin-page">
+    <a class="back-link" th:href="@{/admin/consultant/index}" th:text="#{common.back}">Quay lại</a>
+    <div th:replace="~{fragments/common :: flash}"></div>
+
+    <form class="card form-card" th:action="${editing} ? @{/admin/consultant/update} : @{/admin/consultant/create}"
+          th:object="${consultant}" method="post">
+        <h1 th:text="${editing} ? #{admin.consultant.editTitle} : #{admin.consultant.createTitle}">Chuyên viên</h1>
+
+        <div class="alert alert-error" th:if="${#fields.hasAnyErrors()}">
+            <ul>
+                <li th:each="err : ${#fields.allErrors()}" th:text="${err}">Lỗi</li>
+            </ul>
+        </div>
+
+        <input type="hidden" th:if="${editing}" th:field="*{id}">
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="fullName" th:text="#{booking.form.fullName}">Họ tên</label>
+                <input class="input" type="text" id="fullName" th:field="*{fullName}"
+                       th:classappend="${#fields.hasErrors('fullName')} ? 'input-error' : ''">
+                <span class="error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}">Lỗi</span>
+            </div>
+            <div class="form-group">
+                <label for="email" th:text="#{booking.form.email}">Email</label>
+                <input class="input" type="email" id="email" th:field="*{email}"
+                       th:classappend="${#fields.hasErrors('email')} ? 'input-error' : ''">
+                <span class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Lỗi</span>
+            </div>
+            <div class="form-group">
+                <label for="specialty" th:text="#{admin.consultant.specialty}">Chuyên môn</label>
+                <input class="input" type="text" id="specialty" th:field="*{specialty}"
+                       th:classappend="${#fields.hasErrors('specialty')} ? 'input-error' : ''">
+                <span class="error" th:if="${#fields.hasErrors('specialty')}" th:errors="*{specialty}">Lỗi</span>
+            </div>
+            <div class="form-group">
+                <label for="accountUsername" th:text="#{admin.consultant.account}">Tài khoản đăng nhập</label>
+                <input class="input" type="text" id="accountUsername" th:field="*{accountUsername}"
+                       placeholder="an.nguyen"
+                       th:classappend="${#fields.hasErrors('accountUsername')} ? 'input-error' : ''">
+                <span class="error" th:if="${#fields.hasErrors('accountUsername')}" th:errors="*{accountUsername}">Lỗi</span>
+                <small class="muted" th:text="#{admin.consultant.accountHint}">Nhập username của tài khoản chuyên viên để liên kết lịch.</small>
+            </div>
+            <div class="form-group full">
+                <label class="checkbox">
+                    <input type="checkbox" th:field="*{active}">
+                    <span th:text="#{admin.consultant.active}">Đang hoạt động</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary" th:text="#{admin.common.save}">Lưu</button>
+            <a class="btn btn-outline" th:href="@{/admin/consultant/index}" th:text="#{common.cancel}">Hủy</a>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

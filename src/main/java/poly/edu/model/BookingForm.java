@@ -10,7 +10,7 @@ import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 @Data
 public class BookingForm {
@@ -36,7 +36,7 @@ public class BookingForm {
     @NotNull(message = "{validation.date.required}")
     @FutureOrPresent(message = "{validation.date.past}")
     @DateTimeFormat(pattern = "yyyy-MM-dd")
-    private Date preferredDate;
+    private LocalDate preferredDate;
 
     @NotBlank(message = "{validation.time.required}")
     private String preferredTime;

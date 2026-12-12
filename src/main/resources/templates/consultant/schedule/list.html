@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{schedule.title} + ' - ' + #{app.name}">Lịch tư vấn</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/common :: header}"></header>
+<nav th:replace="~{fragments/common :: menu}"></nav>
+
+<main class="container page">
+    <div th:replace="~{fragments/common :: flash}"></div>
+    <div class="page-head">
+        <h1 th:text="#{schedule.title}">Lịch tư vấn</h1>
+        <p class="muted" th:text="#{schedule.subtitle}">Danh sách các buổi tư vấn được phân công cho chuyên viên.</p>
+    </div>
+
+    <form class="filters card" th:if="${currentUser.admin}" th:action="@{/consultant/schedule/index}" method="get">
+        <div class="filter-row">
+            <span class="filter-label" th:text="#{common.consultant}">Chuyên viên</span>
+            <select class="input" name="consultantId" style="max-width:320px">
+                <option value="" th:text="#{schedule.selectConsultant}">-- Chọn chuyên viên --</option>
+                <option th:each="c : ${consultants}" th:value="${c.id}"
+                        th:selected="${selectedConsultantId != null and selectedConsultantId == c.id}"
+                        th:text="${c.fullName}">Chuyên viên</option>
+            </select>
+            <button type="submit" class="btn btn-primary btn-sm" th:text="#{common.search}">Xem lịch</button>
+        </div>
+    </form>
+
+    <div class="card prose" th:if="${consultant == null}">
+        <p class="muted" th:text="#{schedule.chooseConsultant}">Vui lòng chọn một chuyên viên để xem lịch.</p>
+    </div>
+
+    <div th:if="${consultant != null}">
+        <div class="card prose consultant-summary">
+            <div class="avatar" th:text="${#strings.substring(consultant.fullName, 0, 1)}">A</div>
+            <div>
+                <h2 th:text="${consultant.fullName}">Chuyên viên</h2>
+                <p class="muted" th:text="${consultant.specialty}">Chuyên môn</p>
+                <p class="muted" th:text="${consultant.email}">email</p>
+            </div>
+        </div>
+
+        <div class="empty-state" th:if="${#lists.isEmpty(details)}">
+            <p th:text="#{schedule.empty}">Chưa có buổi tư vấn nào được phân công.</p>
+        </div>
+
+        <div class="table-wrap" th:unless="${#lists.isEmpty(details)}">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th th:text="#{booking.form.date}">Ngày</th>
+                    <th th:text="#{booking.form.time}">Giờ</th>
+                    <th th:text="#{booking.form.package}">Gói tư vấn</th>
+                    <th th:text="#{booking.detail.customer}">Khách hàng</th>
+                    <th th:text="#{booking.form.phone}">Số điện thoại</th>
+                    <th th:text="#{booking.list.status}">Trạng thái</th>
+                    <th th:text="#{booking.detail.paid}">Thanh toán</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="d : ${details}">
+                    <td th:text="${#temporals.format(d.preferredDate, 'dd/MM/yyyy')}">01/01/2026</td>
+                    <td th:text="${d.preferredTime}">09:00</td>
+                    <td th:text="${d.pkg.name}">Gói</td>
+                    <td th:text="${d.booking.account != null ? d.booking.account.fullName : d.booking.fullName}">Khách hàng</td>
+                    <td th:text="${d.booking.phone != null ? d.booking.phone : '-'}">0900</td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${d.booking.status.name() == 'NEW'} ? 'status-new'
+                                             : (${d.booking.status.name() == 'CONFIRMED'} ? 'status-confirmed'
+                                             : (${d.booking.status.name() == 'DONE'} ? 'status-done' : 'status-cancelled'))"
+                              th:text="${#messages.msg('booking.status.' + #strings.toLowerCase(d.booking.status.name()))}">Mới</span>
+                    </td>
+                    <td>
+                        <span class="badge badge-open" th:if="${d.paid}" th:text="#{booking.detail.paidYes}">Đã thanh toán</span>
+                        <span class="badge badge-closed" th:unless="${d.paid}" th:text="#{booking.detail.paidNo}">Chưa thanh toán</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

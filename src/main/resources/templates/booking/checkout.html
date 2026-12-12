@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{booking.checkout.title} + ' - ' + #{app.name}">Xác nhận đặt lịch - CareerPath Booking Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/common :: header}"></header>
+<nav th:replace="~{fragments/common :: menu}"></nav>
+
+<main class="container page">
+    <div class="page-head">
+        <h1 th:text="#{booking.checkout.title}">Xác nhận đặt lịch</h1>
+        <p class="muted" th:text="#{booking.checkout.subtitle}">Kiểm tra lại các buổi tư vấn trong giỏ trước khi hoàn tất.</p>
+    </div>
+
+    <div class="checkout-layout">
+        <section class="card prose">
+            <h2 th:text="#{cart.title}">Giỏ đặt lịch</h2>
+            <div class="table-wrap inner">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th th:text="#{booking.form.package}">Gói tư vấn</th>
+                        <th th:text="#{booking.form.consultant}">Chuyên viên</th>
+                        <th th:text="#{booking.form.date}">Ngày</th>
+                        <th th:text="#{booking.form.time}">Giờ</th>
+                        <th th:text="#{common.price}">Giá</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="line : ${lines}">
+                        <td th:text="${line.pkg.name}">Gói</td>
+                        <td th:text="${line.consultant != null ? line.consultant.fullName : '-'}">Chuyên viên</td>
+                        <td th:text="${#temporals.format(line.preferredDate, 'dd/MM/yyyy')}">01/01/2026</td>
+                        <td th:text="${line.preferredTime}">09:00</td>
+                        <td><span th:text="${#numbers.formatDecimal(line.subtotal, 0, 'COMMA', 0, 'POINT')}">0</span> đ</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <aside class="card form-card">
+            <h2 th:text="#{booking.checkout.summary}">Thông tin đặt lịch</h2>
+            <form th:action="@{/booking/checkout}" th:object="${checkoutForm}" method="post">
+                <div class="alert alert-error" th:if="${#fields.hasAnyErrors()}">
+                    <ul>
+                        <li th:each="err : ${#fields.allErrors()}" th:text="${err}">Lỗi</li>
+                    </ul>
+                </div>
+                <div class="form-group">
+                    <label for="note" th:text="#{booking.form.note}">Ghi chú</label>
+                    <textarea class="input" id="note" rows="4" th:field="*{note}"
+                              th:classappend="${#fields.hasErrors('note')} ? 'input-error' : ''"></textarea>
+                    <span class="error" th:if="${#fields.hasErrors('note')}" th:errors="*{note}">Lỗi</span>
+                </div>
+                <div class="booking-total">
+                    <span th:text="#{cart.total}">Tổng cộng</span>
+                    <strong class="price">
+                        <span th:text="${#numbers.formatDecimal(total, 0, 'COMMA', 0, 'POINT')}">0</span> đ
+                    </strong>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" th:text="#{booking.checkout.submit}">Hoàn tất đặt lịch</button>
+                    <a class="btn btn-outline" th:href="@{/cart/index}" th:text="#{common.back}">Quay lại giỏ</a>
+                </div>
+            </form>
+        </aside>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

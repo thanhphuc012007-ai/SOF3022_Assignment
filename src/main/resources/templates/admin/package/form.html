@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${editing} ? #{admin.package.editTitle} : #{admin.package.createTitle}">Gói tư vấn</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/common :: header}"></header>
+<nav th:replace="~{fragments/common :: menu}"></nav>
+
+<main class="container page admin-page">
+    <a class="back-link" th:href="@{/admin/package/index}" th:text="#{common.back}">Quay lại</a>
+    <div th:replace="~{fragments/common :: flash}"></div>
+
+    <form class="card form-card" th:action="${editing} ? @{/admin/package/update} : @{/admin/package/create}"
+          th:object="${packageForm}" method="post" enctype="multipart/form-data">
+        <h1 th:text="${editing} ? #{admin.package.editTitle} : #{admin.package.createTitle}">Gói tư vấn</h1>
+
+        <div class="alert alert-error" th:if="${#fields.hasAnyErrors()}">
+            <ul>
+                <li th:each="err : ${#fields.allErrors()}" th:text="${err}">Lỗi</li>
+            </ul>
+        </div>
+
+        <input type="hidden" th:field="*{id}">
+        <div class="form-grid">
+            <div class="form-group full">
+                <label for="name" th:text="#{admin.package.name}">Tên gói tư vấn</label>
+                <input class="input" type="text" id="name" th:field="*{name}"
+                       th:classappend="${#fields.hasErrors('name')} ? 'input-error' : ''">
+                <span class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Lỗi</span>
+            </div>
+            <div class="form-group">
+                <label for="categoryId" th:text="#{common.category}">Loại tư vấn</label>
+                <select class="input" id="categoryId" th:field="*{categoryId}"
+                        th:classappend="${#fields.hasErrors('categoryId')} ? 'input-error' : ''">
+                    <option value="" th:text="#{admin.package.selectCategory}">-- Chọn loại --</option>
+                    <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}">Loại</option>
+                </select>
+                <span class="error" th:if="${#fields.hasErrors('categoryId')}" th:errors="*{categoryId}">Lỗi</span>
+            </div>
+            <div class="form-group">
+                <label for="consultantId" th:text="#{common.consultant}">Chuyên viên</label>
+                <select class="input" id="consultantId" th:field="*{consultantId}"
+                        th:classappend="${#fields.hasErrors('consultantId')} ? 'input-error' : ''">
+                    <option value="" th:text="#{admin.package.selectConsultant}">-- Chọn chuyên viên --</option>
+                    <option th:each="c : ${consultants}" th:value="${c.id}" th:text="${c.fullName}">Chuyên viên</option>
+                </select>
+                <span class="error" th:if="${#fields.hasErrors('consultantId')}" th:errors="*{consultantId}">Lỗi</span>
+            </div>
+            <div class="form-group">
+                <label for="price" th:text="#{common.price}">Giá (VND)</label>
+                <input class="input" type="number" id="price" min="0" step="10000" th:field="*{price}"
+                       th:classappend="${#fields.hasErrors('price')} ? 'input-error' : ''">
+                <span class="error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}">Lỗi</span>
+            </div>
+            <div class="form-group">
+                <label for="duration" th:text="#{common.durationLabel}">Thời lượng (phút)</label>
+                <input class="input" type="number" id="duration" min="15" step="5" th:field="*{duration}"
+                       th:classappend="${#fields.hasErrors('duration')} ? 'input-error' : ''">
+                <span class="error" th:if="${#fields.hasErrors('duration')}" th:errors="*{duration}">Lỗi</span>
+            </div>
+            <div class="form-group full">
+                <label for="description" th:text="#{admin.package.description}">Mô tả</label>
+                <textarea class="input" id="description" rows="3" th:field="*{description}"
+                          th:classappend="${#fields.hasErrors('description')} ? 'input-error' : ''"></textarea>
+                <span class="error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Lỗi</span>
+            </div>
+            <div class="form-group">
+                <label for="imageFile" th:text="#{admin.package.image}">Ảnh minh họa</label>
+                <input class="input" type="file" id="imageFile" name="imageFile" accept="image/*">
+                <small class="muted" th:text="#{admin.package.imageHint}">Hỗ trợ JPG, PNG, GIF, WEBP, SVG tối đa 5MB.</small>
+            </div>
+            <div class="form-group">
+                <label for="image" th:text="#{admin.package.imagePath}">Hoặc đường dẫn ảnh</label>
+                <input class="input" type="text" id="image" th:field="*{image}"
+                       placeholder="images/career.svg">
+                <small class="muted" th:text="#{admin.package.imagePathHint}">Ví dụ: images/career.svg</small>
+            </div>
+            <div class="form-group full" th:if="${packageForm.image != null and !#strings.isEmpty(packageForm.image)}">
+                <label th:text="#{admin.package.currentImage}">Ảnh hiện tại</label>
+                <img class="form-preview" th:src="@{${packageForm.image}}" th:alt="${packageForm.name}">
+            </div>
+            <div class="form-group full">
+                <label class="checkbox">
+                    <input type="checkbox" th:field="*{active}">
+                    <span th:text="#{admin.package.active}">Đang mở để đặt lịch</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary" th:text="#{admin.common.save}">Lưu</button>
+            <a class="btn btn-outline" th:href="@{/admin/package/index}" th:text="#{common.cancel}">Hủy</a>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

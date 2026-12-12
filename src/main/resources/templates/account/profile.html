@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{account.profile.title} + ' - ' + #{app.name}">Hồ sơ tài khoản</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/common :: header}"></header>
+<nav th:replace="~{fragments/common :: menu}"></nav>
+
+<main class="container page">
+    <div th:replace="~{fragments/common :: flash}"></div>
+    <div class="page-head">
+        <h1 th:text="#{account.profile.title}">Hồ sơ tài khoản</h1>
+        <p class="muted" th:text="#{account.profile.subtitle}">Cập nhật thông tin cá nhân và mật khẩu đăng nhập.</p>
+    </div>
+
+    <div class="two-column">
+        <section class="card prose">
+            <h2 th:text="#{account.profile.info}">Thông tin tài khoản</h2>
+            <ul class="detail-meta">
+                <li><span th:text="#{auth.login.username}">Tên đăng nhập</span><strong th:text="${account.username}">user</strong></li>
+                <li><span th:text="#{account.profile.role}">Vai trò</span>
+                    <strong th:text="${#messages.msg('role.' + account.role)}">Sinh viên</strong></li>
+                <li><span th:text="#{account.profile.joined}">Ngày tham gia</span>
+                    <strong th:text="${account.createdAt != null ? #temporals.format(account.createdAt, 'dd/MM/yyyy') : '-'}">01/01/2026</strong></li>
+                <li><span th:text="#{common.status}">Trạng thái</span>
+                    <strong class="text-success" th:if="${account.active}" th:text="#{account.profile.active}">Đang hoạt động</strong>
+                    <strong class="text-danger" th:unless="${account.active}" th:text="#{account.profile.locked}">Đã khóa</strong>
+                </li>
+            </ul>
+            <div class="form-actions">
+                <a class="btn btn-outline" th:href="@{/account/change-password}" th:text="#{account.changePassword.title}">Đổi mật khẩu</a>
+                <a class="btn btn-outline" th:href="@{/booking/list}" th:text="#{nav.myBookings}">Lịch đã đặt</a>
+            </div>
+        </section>
+
+        <section class="card form-card">
+            <h2 th:text="#{account.profile.edit}">Chỉnh sửa hồ sơ</h2>
+            <form th:action="@{/account/profile}" th:object="${profileForm}" method="post">
+                <div class="alert alert-error" th:if="${#fields.hasAnyErrors()}">
+                    <ul>
+                        <li th:each="err : ${#fields.allErrors()}" th:text="${err}">Lỗi</li>
+                    </ul>
+                </div>
+                <div class="form-group">
+                    <label for="fullName" th:text="#{booking.form.fullName}">Họ và tên</label>
+                    <input class="input" type="text" id="fullName" th:field="*{fullName}"
+                           th:classappend="${#fields.hasErrors('fullName')} ? 'input-error' : ''">
+                    <span class="error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}">Lỗi</span>
+                </div>
+                <div class="form-group">
+                    <label for="email" th:text="#{booking.form.email}">Email</label>
+                    <input class="input" type="email" id="email" th:field="*{email}"
+                           th:classappend="${#fields.hasErrors('email')} ? 'input-error' : ''">
+                    <span class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Lỗi</span>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" th:text="#{account.profile.save}">Lưu thay đổi</button>
+                </div>
+            </form>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

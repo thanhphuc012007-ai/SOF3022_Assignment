@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${editing} ? #{admin.category.editTitle} : #{admin.category.createTitle}">Loại tư vấn</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/common :: header}"></header>
+<nav th:replace="~{fragments/common :: menu}"></nav>
+
+<main class="container page admin-page">
+    <a class="back-link" th:href="@{/admin/category/index}" th:text="#{common.back}">Quay lại</a>
+    <div th:replace="~{fragments/common :: flash}"></div>
+
+    <form class="card form-card" th:action="${editing} ? @{/admin/category/update} : @{/admin/category/create}"
+          th:object="${category}" method="post">
+        <h1 th:text="${editing} ? #{admin.category.editTitle} : #{admin.category.createTitle}">Loại tư vấn</h1>
+
+        <div class="alert alert-error" th:if="${#fields.hasAnyErrors()}">
+            <ul>
+                <li th:each="err : ${#fields.allErrors()}" th:text="${err}">Lỗi</li>
+            </ul>
+        </div>
+
+        <div class="form-group">
+            <label for="id" th:text="#{admin.category.id}">Mã loại tư vấn</label>
+            <input class="input" type="text" id="id" th:field="*{id}" th:readonly="${editing}"
+                   th:classappend="${#fields.hasErrors('id')} ? 'input-error' : ''">
+            <span class="error" th:if="${#fields.hasErrors('id')}" th:errors="*{id}">Lỗi</span>
+        </div>
+        <div class="form-group">
+            <label for="name" th:text="#{admin.category.name}">Tên loại tư vấn</label>
+            <input class="input" type="text" id="name" th:field="*{name}"
+                   th:classappend="${#fields.hasErrors('name')} ? 'input-error' : ''">
+            <span class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Lỗi</span>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary" th:text="#{admin.common.save}">Lưu</button>
+            <a class="btn btn-outline" th:href="@{/admin/category/index}" th:text="#{common.cancel}">Hủy</a>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

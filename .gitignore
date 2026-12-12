@@ -36,3 +36,7 @@ build/
 run.log
 run.err
 run.pid
+
+### Local H2 database & uploaded files ###
+data/
+uploads/

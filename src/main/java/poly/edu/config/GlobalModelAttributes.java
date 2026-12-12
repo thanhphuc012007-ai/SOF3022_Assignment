@@ -1,14 +1,24 @@
 package poly.edu.config;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import poly.edu.model.SessionUser;
+import poly.edu.service.CartService;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 @ControllerAdvice
 public class GlobalModelAttributes {
+
+    private final CartService cartService;
+
+    public GlobalModelAttributes(CartService cartService) {
+        this.cartService = cartService;
+    }
 
     @ModelAttribute("currentPath")
     public String currentPath(HttpServletRequest request) {
@@ -21,6 +31,21 @@ public class GlobalModelAttributes {
             uri = uri.substring(contextPath.length());
         }
         return uri.isEmpty() ? "/" : uri;
+    }
+
+    @ModelAttribute("currentUser")
+    public SessionUser currentUser(HttpSession session) {
+        return (SessionUser) session.getAttribute(AuthInterceptor.SESSION_USER);
+    }
+
+    @ModelAttribute("cartCount")
+    public int cartCount(HttpSession session) {
+        return cartService.count(session);
+    }
+
+    @ModelAttribute("today")
+    public LocalDate today() {
+        return LocalDate.now();
     }
 
     @ModelAttribute("langViUrl")

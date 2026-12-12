@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{cart.title} + ' - ' + #{app.name}">Giỏ đặt lịch - CareerPath Booking Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/common :: header}"></header>
+<nav th:replace="~{fragments/common :: menu}"></nav>
+
+<main class="container page">
+    <div th:replace="~{fragments/common :: flash}"></div>
+
+    <div class="section-head">
+        <h1 th:text="#{cart.title}">Giỏ đặt lịch</h1>
+        <a class="btn btn-outline btn-sm" th:href="@{/consultation/list}" th:text="#{home.cta.explore}">Xem gói tư vấn</a>
+    </div>
+
+    <div class="empty-state" th:if="${#lists.isEmpty(lines)}">
+        <p th:text="#{cart.empty}">Giỏ đặt lịch đang trống.</p>
+        <a class="btn btn-primary" th:href="@{/consultation/list}" th:text="#{home.cta.explore}">Xem gói tư vấn</a>
+    </div>
+
+    <div class="cart-layout" th:unless="${#lists.isEmpty(lines)}">
+        <section class="card prose">
+            <h2 th:text="#{cart.items}">Các buổi tư vấn đã chọn</h2>
+            <div class="cart-line" th:each="line : ${lines}">
+                <img class="cart-thumb" th:src="@{${line.pkg.image}}" th:alt="${line.pkg.name}">
+                <div class="cart-info">
+                    <span class="tag" th:text="${line.pkg.category.name}">Loại</span>
+                    <h3>
+                        <a th:href="@{|/consultation/detail/${line.pkg.id}|}" th:text="${line.pkg.name}">Tên gói</a>
+                    </h3>
+                    <p class="muted" th:text="${line.pkg.description}">Mô tả</p>
+                    <p class="muted" th:text="#{common.duration(${line.pkg.duration})}">60 phút</p>
+                </div>
+                <form class="cart-edit" th:action="@{/cart/update}" method="post">
+                    <input type="hidden" name="packageId" th:value="${line.pkg.id}">
+                    <div class="form-group">
+                        <label th:text="#{booking.form.consultant}">Chuyên viên</label>
+                        <select class="input" name="consultantId">
+                            <option th:each="c : ${consultants}" th:value="${c.id}"
+                                    th:selected="${line.consultant != null and line.consultant.id == c.id}"
+                                    th:text="${c.fullName}">Chuyên viên</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label th:text="#{booking.form.date}">Ngày</label>
+                        <input class="input" type="date" name="preferredDate"
+                               th:value="${line.preferredDate != null ? #temporals.format(line.preferredDate, 'yyyy-MM-dd') : ''}">
+                    </div>
+                    <div class="form-group">
+                        <label th:text="#{booking.form.time}">Giờ</label>
+                        <select class="input" name="preferredTime">
+                            <option th:each="t : ${timeSlots}" th:value="${t}"
+                                    th:selected="${t == line.preferredTime}" th:text="${t}">09:00</option>
+                        </select>
+                    </div>
+                    <div class="row-actions">
+                        <button type="submit" class="btn btn-outline btn-sm" th:text="#{cart.update}">Cập nhật</button>
+                        <a class="btn btn-danger btn-sm" th:href="@{|/cart/remove/${line.pkg.id}|}" th:text="#{cart.remove}">Xóa</a>
+                    </div>
+                </form>
+                <div class="cart-price">
+                    <span th:text="#{common.price}">Giá</span>
+                    <strong class="price">
+                        <span th:text="${#numbers.formatDecimal(line.subtotal, 0, 'COMMA', 0, 'POINT')}">0</span> đ
+                    </strong>
+                </div>
+            </div>
+        </section>
+
+        <aside class="card form-card cart-summary">
+            <h2 th:text="#{cart.summary}">Tóm tắt</h2>
+            <div class="summary-row">
+                <span th:text="#{cart.items}">Số buổi</span>
+                <strong th:text="${#lists.size(lines)}">0</strong>
+            </div>
+            <div class="summary-row">
+                <span th:text="#{cart.total}">Tổng cộng</span>
+                <strong class="price">
+                    <span th:text="${#numbers.formatDecimal(total, 0, 'COMMA', 0, 'POINT')}">0</span> đ
+                </strong>
+            </div>
+            <div class="form-actions">
+                <a class="btn btn-primary" th:href="@{/booking/checkout}" th:text="#{cart.checkout}">Tiến hành đặt lịch</a>
+                <a class="btn btn-outline" th:href="@{/cart/clear}"
+                   onclick="return confirm('Bạn chắc chắn muốn xóa toàn bộ giỏ?')"
+                   th:text="#{cart.clear}">Xóa giỏ</a>
+            </div>
+            <p class="muted small" th:text="#{cart.checkoutHint}">Bạn cần đăng nhập để hoàn tất đặt lịch.</p>
+        </aside>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>
